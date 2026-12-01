@@ -40,3 +40,9 @@ venv/
 图片处理器.*/dist/
 图片处理器.*/deploy/runtime_check.ps1
 图片处理器.*/deploy/用户验收.cmd
+
+# v3.1 compiler intermediates (the release ZIP is tracked separately)
+图片处理器v3.1/dist/
+图片处理器v3.1/tests/
+图片处理器v3.1/deploy/runtime_check.ps1
+图片处理器v3.1/deploy/用户验收.cmd

@@ -4,12 +4,12 @@
 
 **同一个窗口里，做完照片编辑与《信号与系统》的全部滤波实验**
 
-照片编辑 · 频域画笔 · 题目六问 · 空间采样 · 多相拆图 · Windows 独立版
+照片编辑 · 频域画笔 · 空间域滤波 · 课程六问 · 空间采样 · 多相拆图 · Windows 独立版
 
 [![MATLAB](https://img.shields.io/badge/MATLAB-R2020b%2B-0076A8?logo=mathworks&logoColor=white)](#环境与兼容性)
 [![Compiler](https://img.shields.io/badge/MATLAB%20Compiler-R2025b-ED6E2C)](#构建-windows-独立版)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64-0078D6?logo=windows&logoColor=white)](#环境与兼容性)
-[![Version](https://img.shields.io/badge/Latest-v3.0-00A6A6)](#版本沿革)
+[![Version](https://img.shields.io/badge/Latest-v3.1-7042BC)](#版本沿革)
 
 ![首页山脊对照：原图、幅度谱与低通结果](图片处理器.v3.0/app/assets/ridge-overview.jpg)
 
@@ -23,14 +23,16 @@
 
 FilterLab 把「修照片」和「讲清滤波」放进同一个软件。左边是自然 RGB 照片的曝光、白平衡、去噪、锐化与裁剪，右边是能看到频谱、能在频谱上落笔的滤波器实验台。切换工作区时，当前照片的参数和历史都会保留。
 
-四个工作区覆盖了从日常修图到课程作业的全部场景：
+六个工作区覆盖了从日常修图到课程作业的全部场景：
 
 | 工作区 | 能做什么 |
 |---|---|
 | 🖼 **照片与创意编辑** | 曝光、白平衡、去噪、锐化、裁剪旋转；频域画笔抑制指定频率，局部蒙版限制作用范围；前后对比、撤销重做、保存参数、导出照片 |
-| 📐 **题目滤波实验** | 一维滤波器六道实验题，一次导出 HTML 报告、六幅图和可复现的计算结果 |
+| 📐 **空间域滤波实验室** | 14 种空间滤波算子、自定义卷积核、同图预览和全尺寸导出。内含一维滤波六问与报告 |
 | 🧪 **扩展应用实验** | 摩尔纹与抗混叠、作业纸去横线与阴影、方向性运动去模糊、全通相位置乱与解密 |
 | 🛠 **频域实用工坊** | 连拍对齐与堆栈、按清晰度挑片、隐形水印嵌入与检测、光圈星芒与散景模拟 |
+| 🪟 **栅栏图像错觉** | 交错两幅图并导出可打印的栅栏 |
+| 🔍 **空间采样** | 条纹混叠、照片降采样及多相拆分重组 |
 
 核心处理**不依赖 Image Processing Toolbox 或 Signal Processing Toolbox**，只用到基础 MATLAB。
 
@@ -62,18 +64,19 @@ FilterLab 把「修照片」和「讲清滤波」放进同一个软件。左边�
 | `v2.7` | 重做首页 | 按「要做的事」组织实验目录，实验结果支持同步定位放大 |
 | `v2.8` | 统一配色 | 青色标识选中、红色显示被抑制频段，图像/频谱/参数便于对照 |
 | `v3.0` | Windows 独立版 | MATLAB Compiler 编译，接收方只需免费的 MATLAB Runtime R2025b |
+| `v3.1` | 空间域滤波实验室与紫黑编辑器 | 14 种算子、并排预览、完整尺寸 PNG，课程六问移入实验室 |
 
 完整的背景、改动与实测数据见 **[图片处理器版本更新记录.md](图片处理器版本更新记录.md)**。
 
 ## 快速开始
 
-### 方式一：直接用 v3.0 独立版（无需 MATLAB 许可证）
+### 方式一：直接用 v3.1 独立版（无需 MATLAB 许可证）
 
-1. 下载 [图片处理器.v3.0/FilterLab-3.0-Windows-x64.zip](图片处理器.v3.0/FilterLab-3.0-Windows-x64.zip)，解压到**纯英文路径**（如 `C:\FilterLabSetup`）。
-2. 联网后双击 `FilterLab_3_0_Online.exe`，按向导安装应用与 MATLAB Runtime，两者也请选**纯英文安装目录**。
+1. 下载 [图片处理器v3.1/FilterLab-3.1-Windows-x64.zip](图片处理器v3.1/FilterLab-3.1-Windows-x64.zip)，解压到**纯英文路径**（如 `C:\FilterLabSetup`）。
+2. 联网后双击 `FilterLab_3_1_Online.exe`，按向导安装应用与 MATLAB Runtime，两者也请选**纯英文安装目录**。
 3. 从开始菜单打开 FilterLab。
 
-需要 MATLAB Runtime **R2025b（Update 1 或更高）**，安装包会自动获取。详见 [v3.0 使用说明](图片处理器.v3.0/使用说明.md)。
+需要 MATLAB Runtime **R2025b（Update 1 或更高）**，安装包会自动获取。详见 [v3.1 使用说明](图片处理器v3.1/使用说明.md)。
 
 ### 方式二：用 v2.x 启动器版（需本机 MATLAB R2020b+）
 
@@ -85,7 +88,7 @@ FilterLab 把「修照片」和「讲清滤波」放进同一个软件。左边�
 
 ### 方式三：从源码运行
 
-在 MATLAB 中把当前文件夹切到任意版本的 `app` 目录（如 `图片处理器.v3.0/app`），然后：
+在 MATLAB 中把当前文件夹切到任意版本的 `app` 目录（如 `图片处理器v3.1/app`），然后：
 
 ```matlab
 FL_gui                        % 主入口（等价入口：FL_photo、FL_main）
@@ -96,7 +99,7 @@ FL_photo('File', 'my.jpg')    % 直接打开某张照片
 
 ## 构建 Windows 独立版
 
-在装有 MATLAB R2025b 与 MATLAB Compiler 的 Windows x64 机器上，从 `图片处理器.v3.0` 目录运行：
+在装有 MATLAB R2025b 与 MATLAB Compiler 的 Windows x64 机器上，从 `图片处理器v3.1` 目录运行：
 
 ```cmd
 构建安装包.cmd online     :: 默认，生成在线安装包
@@ -111,22 +114,23 @@ FL_photo('File', 'my.jpg')    % 直接打开某张照片
 ```
 .
 ├── README.md                     ← 你正在看的这一页
-├── 图片处理器版本更新记录.md      ← v1 → v3.0 的完整沿革与实测数据
+├── 图片处理器版本更新记录.md      ← v1 → v3.1 的完整沿革与实测数据
 ├── 图片处理器.v1/                ┐
 ├── 图片处理器.v2/                │ 每个版本一个自包含目录：
 ├── …                            │ app/ 源码 + deploy/ 部署脚本 + 文档 + 可执行文件
 ├── 图片处理器.v2.8/              │ 互不依赖，可单独取出使用
-└── 图片处理器.v3.0/              ┘ v3.0 另含安装包与构建入口
+├── 图片处理器.v3.0/                v3.0 安装包与构建入口
+└── 图片处理器v3.1/                 v3.1 源码、安装包与构建入口
 ```
 
 `app/core/` 存放全部计算内核（滤波、频谱、多相拆分、蒙版、导出等），`app/*_gui.m` 是各工作区界面，`app/docs/` 是随包文档：
 
-[用户手册](图片处理器.v3.0/app/docs/用户手册.md) ·
-[调参指南](图片处理器.v3.0/app/docs/调参指南.md) ·
-[题目实验说明](图片处理器.v3.0/app/docs/题目实验说明.md) ·
-[扩展应用说明](图片处理器.v3.0/app/docs/扩展应用说明.md) ·
-[创意工具说明](图片处理器.v3.0/app/docs/创意工具说明.md) ·
-[频域实用工坊说明](图片处理器.v3.0/app/docs/频域实用工坊说明.md)
+[用户手册](图片处理器v3.1/app/docs/用户手册.md) ·
+[调参指南](图片处理器v3.1/app/docs/调参指南.md) ·
+[题目实验说明](图片处理器v3.1/app/docs/题目实验说明.md) ·
+[扩展应用说明](图片处理器v3.1/app/docs/扩展应用说明.md) ·
+[创意工具说明](图片处理器v3.1/app/docs/创意工具说明.md) ·
+[频域实用工坊说明](图片处理器v3.1/app/docs/频域实用工坊说明.md)
 
 ## 仓库约定
 
@@ -140,7 +144,7 @@ FL_photo('File', 'my.jpg')    % 直接打开某张照片
 
 | 项目 | 要求 |
 |---|---|
-| 操作系统 | Windows x64（v2.x 与 v3.0 的打包版）；源码另可在 MATLAB 支持的平台上运行 |
+| 操作系统 | Windows x64（v2.x、v3.0 与 v3.1 的打包版）；源码另可在 MATLAB 支持的平台上运行 |
 | 源码运行 | MATLAB R2020b 或更新；实测 R2025b Update 1 |
 | 独立版运行 | 仅需免费 MATLAB Runtime R2025b（Update 1+），无需 MATLAB 许可证 |
 | 构建安装包 | MATLAB R2025b + 授权 MATLAB Compiler |
