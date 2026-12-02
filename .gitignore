@@ -46,3 +46,10 @@ venv/
 图片处理器v3.1/tests/
 图片处理器v3.1/deploy/runtime_check.ps1
 图片处理器v3.1/deploy/用户验收.cmd
+
+# Keep release ZIPs, project sources and test inputs. Local build trees and
+# editable user sessions are recreated on the developer's machine.
+/图片处理器v3.*/dist/
+/图片处理器v4.0/build/
+/图片处理器v*/临时保存/
+/图片处理器v*/参数预设/
