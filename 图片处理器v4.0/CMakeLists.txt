@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.20)
+project(FilterLab VERSION 4.0.0 LANGUAGES C CXX RC)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT MSVC)
+  message(FATAL_ERROR "Build with the Visual Studio x64 C++ toolchain and Windows SDK.")
+endif()
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/utf-8> $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
+add_compile_definitions(UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+file(GLOB tone CONFIGURE_DEPENDS src/generated_tone/*.cpp)
+add_library(engine STATIC src/image_io.cpp src/editor.cpp src/sampling.cpp
+    src/extended.cpp src/course.cpp vendor/miniz/miniz_tinfl.c ${tone})
+target_include_directories(engine PUBLIC src vendor/miniz)
+target_link_libraries(engine PUBLIC windowscodecs ole32 oleaut32 gdi32 user32 uuid)
+add_executable(FilterLab WIN32 src/studio.cpp src/app.rc tests/verify.cpp)
+target_link_libraries(FilterLab PRIVATE engine comdlg32 comctl32 shell32 dwmapi)
+set_target_properties(FilterLab PROPERTIES VS_DPI_AWARE "PerMonitor")
+add_custom_command(TARGET FilterLab POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:FilterLab>/assets"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${PROJECT_SOURCE_DIR}/tests/course-reference.tsv" "$<TARGET_FILE_DIR:FilterLab>/assets/course-reference.tsv")

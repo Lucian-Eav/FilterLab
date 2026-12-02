@@ -1,0 +1,2 @@
+Checked 142 action buttons. Found 0 color exceptions.
+

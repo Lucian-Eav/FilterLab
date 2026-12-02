@@ -1,0 +1,71 @@
+FilterLab 4.0 原生交付验收
+结果目录 evidence-20261202-130214-355
+
+PASS	WIC 中文路径 RGB PNG 无损往返
+PASS	FL40WS04 草稿读写、撤销与重做
+
+已注册工具 55 项。输入为 113 × 83 合成图，连拍、排序和变画卡另载入第 2 帧。
+PASS	空间采样 / 条纹采样与混叠 [stripes]
+PASS	空间采样 / 照片抗混叠 [photo_sampling]
+PASS	空间采样 / 多相拆图与重组 [phase]
+PASS	制作与输出 / 拼豆图纸与材料清单 [beads]
+PASS	制作与输出 / 纸张四角扫描 [scan]
+PASS	制作与输出 / 批量缩图与封面 [thumbs]
+PASS	制作与输出 / 双图变画卡与打印 [card]
+PASS	照片与创意编辑 / 照片调色 [photo_color]
+PASS	照片与创意编辑 / 白平衡与通道增益 [photo_wb]
+PASS	照片与创意编辑 / 亮度与色彩降噪 [photo_denoise]
+PASS	照片与创意编辑 / 锐化与多尺度细节 [photo_detail]
+PASS	照片与创意编辑 / 裁剪 [photo_crop]
+PASS	照片与创意编辑 / 逆时针旋转 90° [photo_rotate_left]
+PASS	照片与创意编辑 / 顺时针旋转 90° [photo_rotate_right]
+PASS	照片与创意编辑 / 水平翻转 [photo_flip_h]
+PASS	照片与创意编辑 / 垂直翻转 [photo_flip_v]
+PASS	照片与创意编辑 / 经典低通 · Butterworth 10 阶 [photo_butter10]
+PASS	照片与创意编辑 / 经典低通 · 等纹波 FIR 4 阶 [photo_fir4]
+PASS	照片与创意编辑 / 经典低通 · 等纹波 FIR 12 阶 [photo_fir12]
+PASS	照片与创意编辑 / 移轴虚化 [photo_tilt]
+PASS	照片与创意编辑 / 定向运动模糊 [photo_motion_directional]
+PASS	照片与创意编辑 / 缩放运动模糊 [photo_motion_zoom]
+PASS	照片与创意编辑 / 旋转运动模糊 [photo_motion_spin]
+PASS	照片与创意编辑 / 频域画笔 [photo_frequency]
+PASS	照片与创意编辑 / 局部蒙版与混合 [photo_mask]
+PASS	空间域滤波实验室 / 均值平滑 [spatial_mean]
+PASS	空间域滤波实验室 / 高斯平滑 [spatial_gaussian]
+PASS	空间域滤波实验室 / 中值滤波 [spatial_median]
+PASS	空间域滤波实验室 / Sobel 梯度 [spatial_sobel]
+PASS	空间域滤波实验室 / Prewitt 梯度 [spatial_prewitt]
+PASS	空间域滤波实验室 / 拉普拉斯边缘 [spatial_laplacian]
+PASS	空间域滤波实验室 / 方向梯度 [spatial_directional]
+PASS	空间域滤波实验室 / 阈值边缘 [spatial_edge]
+PASS	空间域滤波实验室 / 拉普拉斯锐化 [spatial_sharpen]
+PASS	空间域滤波实验室 / 自定义卷积核 [spatial_custom]
+PASS	空间域滤波实验室 / 形态学腐蚀 [spatial_erode]
+PASS	空间域滤波实验室 / 形态学膨胀 [spatial_dilate]
+PASS	空间域滤波实验室 / 形态学开运算 [spatial_open]
+PASS	空间域滤波实验室 / 形态学闭运算 [spatial_close]
+PASS	扩展图像处理功能 / 给照片去雾 [ext_dehaze]
+PASS	扩展图像处理功能 / 去除摩尔纹 [ext_moire]
+PASS	扩展图像处理功能 / 清理纸面底纹 [ext_document]
+PASS	扩展图像处理功能 / 减轻运动模糊 [ext_motion]
+PASS	扩展图像处理功能 / 对齐并叠加连拍 [ext_burst]
+PASS	扩展图像处理功能 / 挑选清晰照片 [ext_sharpness]
+PASS	扩展图像处理功能 / 嵌入与检测水印 [ext_watermark]
+PASS	扩展图像处理功能 / 星芒与散景 [ext_optics]
+PASS	扩展图像处理功能 / 可逆全通相位置乱 [ext_allpass]
+PASS	扩展图像处理功能 / 扩展实验报告 [ext_report]
+PASS	频谱教程 / 1　找到直流与峰对 [lesson_1]
+PASS	频谱教程 / 2　量出条纹频率 [lesson_2]
+PASS	频谱教程 / 3　平移与相位 [lesson_3]
+PASS	频谱教程 / 4　选择低通或高通 [lesson_4]
+PASS	频谱教程 / 5　用复频谱还原 [lesson_5]
+PASS	课程六问 / 因果滤波与课程报告 [course]
+PASS	多相拆分与重建（奇数尺寸，两轮）
+PASS	平移配准与堆栈已知位移 (+3,−2)
+PASS	浮点密文 PNG 重载后逐像素可逆
+PASS	MAT v4 双字节序、六种精度和截断输入
+PASS	扩展报告的四项 MATLAB 基准、图表与原生复算
+课程表 33 个字段实测最大绝对误差 1.365651645e-13
+PASS	课程六问导出及 MATLAB 三组数值逐项核对
+
+通过 63 项，失败 0 项。

@@ -1,0 +1,8 @@
+FilterLab 4.0
+
+照片调色使用由 MATLAB Coder 生成的 C++。原始许可说明保留在源文件中：
+Academic License - for use in teaching, academic research, and meeting
+course requirements at degree granting institutions only. Not for
+government, commercial, or other organizational use.
+
+MAT v5 压缩块使用 miniz 3.0.2。完整许可见 vendor/miniz/LICENSE。

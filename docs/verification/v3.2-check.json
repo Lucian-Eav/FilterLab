@@ -1,0 +1,13 @@
+{
+  "Status": "PASS",
+  "StartedUtc": "2026-12-01T08:55:19.8207291Z",
+  "Computer": "HUSTER892",
+  "Sha256": "191640454F8A905FBBAA59292D01F814362D05E38CD0203AEAE7944B991B1554",
+  "TimeoutSeconds": 600,
+  "ExitCode": 0,
+  "Deployed": 1,
+  "MatlabVersion": "25.2.0.3042426 (R2025b) Update 1",
+  "MatlabExeOnPath": true,
+  "Error": null,
+  "FinishedUtc": "2026-12-01T08:57:09.4982897Z"
+}

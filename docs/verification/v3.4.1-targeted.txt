@@ -1,0 +1,4 @@
+PASS test_dehaze: sample PSNR 12.17 -> 25.73 dB, full-size 1200 x 720 grayscale export matched pixel for pixel.
+THUMBS PASS: ripple 83.13 -> 7.81 RGB8 (90.6% reduction); 2 real inputs x 2 sizes x 2 formats, native ROI and no-overwrite verified.
+PASS tool drafts: saved to disk, closed and reopened all four tools with both originals removed. Bead edits and undo, scan pixels and probe, all eight thumbnail exports, and barrier offset and A4 PDF verified.
+PASS gray, RGB, identity, and low-signal preview paths

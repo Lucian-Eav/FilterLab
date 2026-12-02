@@ -1,40 +1,48 @@
-<div align="center">
-
 # FilterLab · 图片处理器
 
-**同一个窗口里，做完照片编辑与《信号与系统》的全部滤波实验**
+FilterLab 可以编辑照片、修复图像、制作拼豆图纸和扫描件，也能用同一张图演示卷积、频谱和空间采样。Windows 桌面版提供 C++ 原生实现，MATLAB 版附完整算法源码和课程实验。
 
-照片编辑 · 频域画笔 · 空间域滤波 · 课程六问 · 空间采样 · 多相拆图 · Windows 独立版
+**[下载 v4.0 Windows x64 便携版](https://github.com/Lucian-Eav/FilterLab/releases/download/v4.0/FilterLab-4.0-Windows-x64.zip)** · [全部发行版](https://github.com/Lucian-Eav/FilterLab/releases) · [下载包 SHA-256](docs/SHA256SUMS.txt) · [版本更新记录](图片处理器版本更新记录.md)
 
-[![MATLAB](https://img.shields.io/badge/MATLAB-R2020b%2B-0076A8?logo=mathworks&logoColor=white)](#环境与兼容性)
-[![Compiler](https://img.shields.io/badge/MATLAB%20Compiler-R2025b-ED6E2C)](#构建-windows-独立版)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20x64-0078D6?logo=windows&logoColor=white)](#环境与兼容性)
-[![Version](https://img.shields.io/badge/Latest-v3.1-7042BC)](#版本沿革)
+完整解压 v4.0 ZIP，保留 `assets` 与 `FilterLab.exe` 在同一目录，双击程序即可使用。v4.0 无需安装 MATLAB 或 MATLAB Runtime。
 
-![首页山脊对照：原图、幅度谱与低通结果](图片处理器.v3.0/app/assets/ridge-overview.jpg)
+![v4.0 去雾工作区：原图、处理后预览与大气光读数](docs/media/filterlab-v4-dehaze.png)
 
-*首页的山脊对照：同一块区域的原图、亮度幅度谱，以及低通之后的纹理。*
+## 下载与版本选择
 
-</div>
+| 版本 | 主要变化 | 下载 |
+| --- | --- | --- |
+| v4.0 | C++ 原生工作室，支持显示缩放、双图预览和旧草稿迁移 | [Windows 便携包](https://github.com/Lucian-Eav/FilterLab/releases/download/v4.0/FilterLab-4.0-Windows-x64.zip) · [独立 C++ 源码包](https://github.com/Lucian-Eav/FilterLab/releases/download/v4.0/FilterLab-4.0-Cpp-Source.zip) |
+| v3.4.1 | 完整 MATLAB 版，黑底白字与深紫按钮，优化首页、解码和去雾预览 | [在线安装包](https://github.com/Lucian-Eav/FilterLab/releases/download/v3.4.1/FilterLab-3.4.1-Windows-x64.zip) · [仅应用包](https://github.com/Lucian-Eav/FilterLab/releases/download/v3.4.1/FilterLab-3.4.1-AppOnly-Windows-x64.zip) |
+| v3.4 | 按任务组织首页，支持临时保存和恢复工作区 | [在线安装包](https://github.com/Lucian-Eav/FilterLab/releases/download/v3.4/FilterLab-3.4-Windows-x64.zip) |
+| v3.3 | 新增拼豆图纸、纸张透视扫描、批量封面与可打印双图变画卡 | [在线安装包](https://github.com/Lucian-Eav/FilterLab/releases/download/v3.3/FilterLab-3.3-Windows-x64.zip) |
+| v3.2 | 整合扩展实验与空间采样工作区，加入图像去雾 | [在线安装包](https://github.com/Lucian-Eav/FilterLab/releases/download/v3.2/FilterLab-3.2-Windows-x64.zip) |
 
----
+v3.x 在线安装包会按需下载 MATLAB Runtime。请解压到纯英文路径，再运行包内的安装程序。已安装匹配的 **MATLAB Runtime R2025b Update 1 或同发行版更高更新级别**，可直接使用 v3.4.1 仅应用包。
+
+## 读源码与复现实验
+
+| 实现 | 使用说明与源码 | 算法、物理原理及课程六问 |
+| --- | --- | --- |
+| MATLAB v3.4.1 | [使用说明](图片处理器v3.4.1/使用说明.md) · [MATLAB 源码](图片处理器v3.4.1/app/) | [纯 MATLAB 版讲解](<FilterLab v3.4.1 MATLAB 算法与功能模块说明.md>) |
+| C++ v4.0 | [使用说明](图片处理器v4.0/使用说明.md) · [C++ 源码](图片处理器v4.0/src/) · [MATLAB 生成与验证脚本](图片处理器v4.0/matlab/) | [v4.0 算法与模块讲解](<FilterLab v4.0 MATLAB 算法与功能模块说明.md>) |
+
+在 MATLAB 中进入 `图片处理器v3.4.1/app`，运行 `FL_main` 打开工作室。运行 `FL_assignment('Export',false)` 可直接复算课程六问。要重建 v4.0，在配有 Visual Studio 2022 C++ 工具链、Windows SDK 和 CMake 的 Windows 电脑上，进入 `图片处理器v4.0`，用 PowerShell 运行 `.\构建.ps1 -Verify`。
 
 ## 这是什么
 
 FilterLab 把「修照片」和「讲清滤波」放进同一个软件。左边是自然 RGB 照片的曝光、白平衡、去噪、锐化与裁剪，右边是能看到频谱、能在频谱上落笔的滤波器实验台。切换工作区时，当前照片的参数和历史都会保留。
 
-六个工作区覆盖了从日常修图到课程作业的全部场景：
+四个工作区覆盖了从日常修图到课程作业的全部场景：
 
 | 工作区 | 能做什么 |
 |---|---|
 | 🖼 **照片与创意编辑** | 曝光、白平衡、去噪、锐化、裁剪旋转；频域画笔抑制指定频率，局部蒙版限制作用范围；前后对比、撤销重做、保存参数、导出照片 |
 | 📐 **空间域滤波实验室** | 14 种空间滤波算子、自定义卷积核、同图预览和全尺寸导出。内含一维滤波六问与报告 |
-| 🧪 **扩展应用实验** | 摩尔纹与抗混叠、作业纸去横线与阴影、方向性运动去模糊、全通相位置乱与解密 |
-| 🛠 **频域实用工坊** | 连拍对齐与堆栈、按清晰度挑片、隐形水印嵌入与检测、光圈星芒与散景模拟 |
-| 🪟 **栅栏图像错觉** | 交错两幅图并导出可打印的栅栏 |
-| 🔍 **空间采样** | 条纹混叠、照片降采样及多相拆分重组 |
+| 🧪 **扩展图像处理功能** | 九项工具包括去雾、摩尔纹处理、文档修复、运动去模糊、全通相位实验、连拍堆栈、清晰度排序、水印和光学星芒与散景 |
+| 🔍 **空间采样** | 拼豆图纸、纸张透视扫描、批量缩图与封面、可打印的双图变画卡，以及三项基础采样实验 |
 
-核心处理**不依赖 Image Processing Toolbox 或 Signal Processing Toolbox**，只用到基础 MATLAB。
+v4.0 使用 C++17 和 Windows 原生界面，运行时无需 MATLAB 或 MATLAB Runtime。v3.x 的 MATLAB 算法和原始草稿可用于对照和迁移。
 
 ## 几个实测数字
 
@@ -47,111 +55,8 @@ FilterLab 把「修照片」和「讲清滤波」放进同一个软件。左边�
 
 提速来自三处改动：只计算启用的频带、局部画笔只重算覆盖区域、实验页首次进入时才加载控件。v2.6 起把笔迹计算推迟到「切回照片」这一步，换来绘制过程近乎即时。
 
-## 版本沿革
+## 历史版本与许可
 
-每个版本目录都是**完整、可直接运行**的独立包，可以按需取用任意一版。
+v1 至 v3.1 的历史源码保留在各版本目录中。较早 MATLAB 启动器的使用与构建方式可在对应目录的说明中查阅。[完整版本沿革](图片处理器版本更新记录.md)
 
-| 版本 | 主题 | 要点 |
-|---|---|---|
-| `v1` | 照片编辑与滤波六问 | 第一版统一窗口；六问实验一次导出 HTML 报告 |
-| `v2` | 四项实验 + 四个频域工具 | 扩展应用实验与频域实用工坊；桌面快捷方式与霓虹图标 |
-| `v2.1` | 启动与连续处理提速 | 延后构建编辑工具、可选「快速重开」复用 MATLAB 引擎 |
-| `v2.2` | 从照片到频谱 | 五步交互教程，并排看亮度图、频谱与逆变换 |
-| `v2.3` | 栅栏图像错觉 | 竖条交错双图，可打印底图与透明栅栏 PNG |
-| `v2.4` | 空间采样与抗混叠 | 条纹混叠演示；框选细纹对比直接抽样与先低通再抽样 |
-| `v2.5` | 多相拆图与重组 | 一轮拆 4 张、两轮拆 16 张，逐像素无损重组 |
-| `v2.6` | 频域画笔提速 | 36 个滑块配数值框，方向键按步长微调 |
-| `v2.7` | 重做首页 | 按「要做的事」组织实验目录，实验结果支持同步定位放大 |
-| `v2.8` | 统一配色 | 青色标识选中、红色显示被抑制频段，图像/频谱/参数便于对照 |
-| `v3.0` | Windows 独立版 | MATLAB Compiler 编译，接收方只需免费的 MATLAB Runtime R2025b |
-| `v3.1` | 空间域滤波实验室与紫黑编辑器 | 14 种算子、并排预览、完整尺寸 PNG，课程六问移入实验室 |
-
-完整的背景、改动与实测数据见 **[图片处理器版本更新记录.md](图片处理器版本更新记录.md)**。
-
-## 快速开始
-
-### 方式一：直接用 v3.1 独立版（无需 MATLAB 许可证）
-
-1. 下载 [图片处理器v3.1/FilterLab-3.1-Windows-x64.zip](图片处理器v3.1/FilterLab-3.1-Windows-x64.zip)，解压到**纯英文路径**（如 `C:\FilterLabSetup`）。
-2. 联网后双击 `FilterLab_3_1_Online.exe`，按向导安装应用与 MATLAB Runtime，两者也请选**纯英文安装目录**。
-3. 从开始菜单打开 FilterLab。
-
-需要 MATLAB Runtime **R2025b（Update 1 或更高）**，安装包会自动获取。详见 [v3.1 使用说明](图片处理器v3.1/使用说明.md)。
-
-### 方式二：用 v2.x 启动器版（需本机 MATLAB R2020b+）
-
-1. 把整个版本文件夹放到固定位置，双击 `创建桌面快捷方式.exe` 建立桌面图标。
-2. 双击桌面图标或 `FilterLab.exe`；首次启动等待 MATLAB 初始化，不会打开 MATLAB 编辑器。
-3. 若未自动找到 MATLAB，按提示选择安装目录下的 `bin\matlab.exe`。
-
-> 建议放在普通用户目录（如 `D:\FilterLab\`）。从 Windows 受限制或低完整性的工作区启动时，系统会阻止 MATLAB 初始化。
-
-### 方式三：从源码运行
-
-在 MATLAB 中把当前文件夹切到任意版本的 `app` 目录（如 `图片处理器v3.1/app`），然后：
-
-```matlab
-FL_gui                        % 主入口（等价入口：FL_photo、FL_main）
-FL_photo('File', 'my.jpg')    % 直接打开某张照片
-```
-
-兼容目标 MATLAB R2020b+，实际验证环境为 **R2025b Update 1**。
-
-## 构建 Windows 独立版
-
-在装有 MATLAB R2025b 与 MATLAB Compiler 的 Windows x64 机器上，从 `图片处理器v3.1` 目录运行：
-
-```cmd
-构建安装包.cmd online     :: 默认，生成在线安装包
-构建安装包.cmd offline    :: 内含完整 Runtime 的离线包
-构建安装包.cmd both       :: 两种都生成
-```
-
-每次构建输出到 `dist\<构建编号>\`：`standalone\FilterLab.exe` 是可单独复制的应用（目标机需预装兼容 Runtime），`online\`、`offline\` 下是给用户的安装包，`build.json` 记录实际文件名。MATLAB 不在默认目录时可先 `set "FILTERLAB_MATLAB_EXE=D:\MATLAB\bin\matlab.exe"`。
-
-## 仓库结构
-
-```
-.
-├── README.md                     ← 你正在看的这一页
-├── 图片处理器版本更新记录.md      ← v1 → v3.1 的完整沿革与实测数据
-├── 图片处理器.v1/                ┐
-├── 图片处理器.v2/                │ 每个版本一个自包含目录：
-├── …                            │ app/ 源码 + deploy/ 部署脚本 + 文档 + 可执行文件
-├── 图片处理器.v2.8/              │ 互不依赖，可单独取出使用
-├── 图片处理器.v3.0/                v3.0 安装包与构建入口
-└── 图片处理器v3.1/                 v3.1 源码、安装包与构建入口
-```
-
-`app/core/` 存放全部计算内核（滤波、频谱、多相拆分、蒙版、导出等），`app/*_gui.m` 是各工作区界面，`app/docs/` 是随包文档：
-
-[用户手册](图片处理器v3.1/app/docs/用户手册.md) ·
-[调参指南](图片处理器v3.1/app/docs/调参指南.md) ·
-[题目实验说明](图片处理器v3.1/app/docs/题目实验说明.md) ·
-[扩展应用说明](图片处理器v3.1/app/docs/扩展应用说明.md) ·
-[创意工具说明](图片处理器v3.1/app/docs/创意工具说明.md) ·
-[频域实用工坊说明](图片处理器v3.1/app/docs/频域实用工坊说明.md)
-
-## 仓库约定
-
-为保证仓库只保留「主要部分」，以下内容通过 `.gitignore` 排除，只留在本地分发包中：
-
-- **验证与测试脚本** —— 各版本的 `check_*.m`、`bench_*.m`、`runtime_check.ps1`、`用户验收.cmd` 等
-- **构建产物** —— `dist\` 下的编译中间文件与日志
-- **运行期数据** —— `userdata\`、`*.log`、验证目录 `*-验证/`、测试图片 `Figures/`
-
-## 环境与兼容性
-
-| 项目 | 要求 |
-|---|---|
-| 操作系统 | Windows x64（v2.x、v3.0 与 v3.1 的打包版）；源码另可在 MATLAB 支持的平台上运行 |
-| 源码运行 | MATLAB R2020b 或更新；实测 R2025b Update 1 |
-| 独立版运行 | 仅需免费 MATLAB Runtime R2025b（Update 1+），无需 MATLAB 许可证 |
-| 构建安装包 | MATLAB R2025b + 授权 MATLAB Compiler |
-| 工具箱依赖 | 核心功能无；不依赖 Image Processing / Signal Processing Toolbox |
-
-**已知限制**：v3.0 已在开发机以编译模式完成首页资源加载、照片处理与导出、降采样、16 相重组及六问报告验收，独立进程正常退出；但在**从未安装过 MATLAB 的电脑上从零安装到首次启动**这一步仍待实测。
-
-## 许可
-
-本仓库尚未附带开源许可证，目前按课程作业与个人作品的默认版权保留。如需他人复用或再分发，请先联系作者（GitHub [@Lucian-Eav](https://github.com/Lucian-Eav)）说明用途。
+本项目按课程作业与个人作品保留版权。v4.0 的 MATLAB Coder 生成代码包含学术用途许可，miniz 组件附独立许可。详见[第三方说明](图片处理器v4.0/第三方说明.txt)。
