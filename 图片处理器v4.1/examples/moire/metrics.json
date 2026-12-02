@@ -1,0 +1,21 @@
+{
+  "dimensions_px": [
+    768,
+    512
+  ],
+  "fx_cycles_per_px": 0.09375,
+  "fy_down_cycles_per_px": -0.0625,
+  "target_bin": [
+    72,
+    -32
+  ],
+  "attenuation_dB": 75.13424969522802,
+  "input": {
+    "target_sinusoid_amplitude_DN": 33.847624921199056,
+    "luma_RMSE_to_clean_DN": 23.892296998913057
+  },
+  "result": {
+    "target_sinusoid_amplitude_DN": 0.0059267378082838605,
+    "luma_RMSE_to_clean_DN": 0.6977213376230997
+  }
+}

@@ -51,5 +51,16 @@ venv/
 # editable user sessions are recreated on the developer's machine.
 /图片处理器v3.*/dist/
 /图片处理器v4.0/build/
+/图片处理器v4.1/build/
+/图片处理器v4.1/dist/
 /图片处理器v*/临时保存/
 /图片处理器v*/参数预设/
+
+# Superseded release attachments: keep verified working copies locally.
+/图片处理器v3.2/FilterLab-3.2-Windows-x64.zip
+/图片处理器v3.3/FilterLab-3.3-Windows-x64.zip
+/图片处理器v3.4/FilterLab-3.4-Windows-x64.zip
+/图片处理器v3.4.1/FilterLab-3.4.1-AppOnly-Windows-x64.zip
+/图片处理器v3.4.1/FilterLab-3.4.1-Windows-x64.zip
+/图片处理器v4.0/FilterLab-4.0-Cpp-Source.zip
+/图片处理器v4.0/FilterLab-4.0-Windows-x64.zip

@@ -6,3 +6,8 @@
 *.mat binary
 *.rgb binary
 *.ctf binary
+# Keep legacy implementations browsable at their original tags. A current
+# git archive should not ship the historical compiler products and SDK files.
+/图片处理器.v* export-ignore
+/图片处理器v3.* export-ignore
+/图片处理器v4.0 export-ignore

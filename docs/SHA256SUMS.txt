@@ -1,7 +1,8 @@
-1f8a43d5586a2475b1e67668a2a5a6f8137b22c29097f78a50b70c6c9bb1245a  FilterLab-3.2-Windows-x64.zip
-186d695c11a4c9cd3c286ee57fe6055d2d91beb77257aa26e0e2511a6136f1c9  FilterLab-3.3-Windows-x64.zip
-34ecd1b1f82e5acbe0da6484653217e3883ba834b9354c328808198d6b408385  FilterLab-3.4-Windows-x64.zip
-810618378db4e3568e9505f306a9947bbca2d307bcf19611e1238ac259442cbb  FilterLab-3.4.1-AppOnly-Windows-x64.zip
-cd03fc24b12ee8c995f5b7af2e892fad3520744f1ae362bf56646b7b5763cc6d  FilterLab-3.4.1-Windows-x64.zip
-e92bd3b4dcf38696fc56585175f6c5f891d34675c311282657ca9fd25a8625b2  FilterLab-4.0-Cpp-Source.zip
-efa49c84c6a08e0db0ee3e1d042bdc630437fa2aaeddb3152c1bfd8a47ecf644  FilterLab-4.0-Windows-x64.zip
+e391c3f4f27761dc0067366f89576e8b9951b7d3f2f9f4ae2280389760ea7d74  FilterLab-3.2-MATLAB-Source.zip
+681afecb744f8961837f05d01618a8c3ebb9e8101d8a3ea5432cc2abfd850b04  FilterLab-3.3-MATLAB-Source.zip
+34ff2ab709d8bc20e0ddffb93a85ae244bda6cc6d75749b877eba6808082ea65  FilterLab-3.4-MATLAB-Source.zip
+26e707617c865baf277e99827a39f7aa1c349844e74a036e836d018afe6298a2  FilterLab-3.4.1-MATLAB-Source.zip
+4636e112d8770d61faa4aa221f07cc0227932ddac0afaa134437bba3ab1cb1df  FilterLab-4.0-Migration.md
+f4120fef449ca22d9a1a1ff429978122a04be0a6cfbecc64acaaaac70800e4a7  FilterLab-4.1-Cpp-Source.zip
+7c6568dab508dcefe46418edcbf727260498ccb46f32fdbf2a958c1ab867bd32  FilterLab-4.1-Examples.zip
+e782b5aefad7174da5349e678c1e48b0610b977fb1189e9c1cecd7cd56b270f3  FilterLab-4.1-Windows-x64.zip

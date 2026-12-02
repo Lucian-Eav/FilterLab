@@ -1,0 +1,69 @@
+{
+  "repository": "Lucian-Eav/FilterLab",
+  "authenticated": true,
+  "assets": [
+    {
+      "tag": "v4.0",
+      "release_id": 465929779,
+      "id": 821051836,
+      "name": "FilterLab-4.0-Cpp-Source.zip",
+      "size": 7350033,
+      "digest": "sha256:e92bd3b4dcf38696fc56585175f6c5f891d34675c311282657ca9fd25a8625b2",
+      "state": "uploaded"
+    },
+    {
+      "tag": "v4.0",
+      "release_id": 465929779,
+      "id": 821052322,
+      "name": "FilterLab-4.0-Windows-x64.zip",
+      "size": 7813947,
+      "digest": "sha256:efa49c84c6a08e0db0ee3e1d042bdc630437fa2aaeddb3152c1bfd8a47ecf644",
+      "state": "uploaded"
+    },
+    {
+      "tag": "v3.4.1",
+      "release_id": 465929641,
+      "id": 821051289,
+      "name": "FilterLab-3.4.1-AppOnly-Windows-x64.zip",
+      "size": 1512624,
+      "digest": "sha256:810618378db4e3568e9505f306a9947bbca2d307bcf19611e1238ac259442cbb",
+      "state": "uploaded"
+    },
+    {
+      "tag": "v3.4.1",
+      "release_id": 465929641,
+      "id": 821051402,
+      "name": "FilterLab-3.4.1-Windows-x64.zip",
+      "size": 2582212,
+      "digest": "sha256:cd03fc24b12ee8c995f5b7af2e892fad3520744f1ae362bf56646b7b5763cc6d",
+      "state": "uploaded"
+    },
+    {
+      "tag": "v3.4",
+      "release_id": 465929476,
+      "id": 821050758,
+      "name": "FilterLab-3.4-Windows-x64.zip",
+      "size": 3083690,
+      "digest": "sha256:34ecd1b1f82e5acbe0da6484653217e3883ba834b9354c328808198d6b408385",
+      "state": "uploaded"
+    },
+    {
+      "tag": "v3.3",
+      "release_id": 465929307,
+      "id": 821050134,
+      "name": "FilterLab-3.3-Windows-x64.zip",
+      "size": 2616054,
+      "digest": "sha256:186d695c11a4c9cd3c286ee57fe6055d2d91beb77257aa26e0e2511a6136f1c9",
+      "state": "uploaded"
+    },
+    {
+      "tag": "v3.2",
+      "release_id": 465929200,
+      "id": 821049795,
+      "name": "FilterLab-3.2-Windows-x64.zip",
+      "size": 2339954,
+      "digest": "sha256:1f8a43d5586a2475b1e67668a2a5a6f8137b22c29097f78a50b70c6c9bb1245a",
+      "state": "uploaded"
+    }
+  ]
+}

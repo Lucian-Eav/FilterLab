@@ -1,0 +1,22 @@
+name: Build Windows without MATLAB
+on:
+  push:
+    paths:
+      - '图片处理器v4.1/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-tests:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check toolchain and build from source
+        shell: pwsh
+        working-directory: 图片处理器v4.1
+        run: |
+          if ((Get-Command matlab -ErrorAction SilentlyContinue) -or (Test-Path "$env:ProgramFiles/MATLAB")) {
+            throw 'This job verifies a Windows build on a runner without MATLAB.'
+          }
+          ./构建.ps1 -Verify
