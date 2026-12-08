@@ -2,6 +2,7 @@
 #include "editor_effects.hpp"
 #include "editor_photo.hpp"
 #include "editor_spatial.hpp"
+#include "style_engine.hpp"
 
 namespace fl {
 std::vector<Tool> editorTools() {
@@ -14,6 +15,9 @@ std::vector<Tool> editorTools() {
     const Option amount{L"amount", L"混合强度", 0, 1, 1}, angle{L"angle", L"角度 (°)", -180, 180, 0};
     const Option cx{L"cx", L"中心 X (0–1)", 0, 1, .5}, cy{L"cy", L"中心 Y (0–1)", 0, 1, .5};
     const Option noise{L"autoNoise", L"自动估计噪声 (0/1)", 0, 1, 0};
+    add(L"photo_auto", photo, L"自动调节", {{L"strength", L"效果强度 (%)", 0, 100, 100}});
+    add(L"photo_styles", photo, L"照片风格与推荐",
+        {{L"strength", L"风格强度 (%)", 0, 100, 80}, {L"ev", L"曝光补偿 (EV)", -1, 1, 0}});
     add(L"photo_color", photo, L"照片调色",
         {{L"exposure", L"曝光 (EV)", -3, 3, 0},
          {L"contrast", L"对比度", -1, 1, 0},
@@ -113,6 +117,15 @@ Result runEditor(const Request &req) {
             throw std::invalid_argument("图像尺寸与像素数据不匹配。");
     const auto &a = req.inputs.front();
     const auto &id = req.id;
+    if (id == L"photo_auto")
+        return autoAdjust(req, a);
+    if (id == L"photo_styles") {
+        const int preset = int(std::clamp(value(req, L"preset", 0.), 0., double(looks::names().size() - 1)));
+        Result out;
+        out.image = looks::apply(a, preset, value(req, L"strength", 80.), value(req, L"ev", 0.));
+        out.note = L"当前风格 · " + looks::names()[preset];
+        return out;
+    }
     if (id.rfind(L"spatial_", 0) == 0)
         return edit::spatial(req, a);
     if (id == L"photo_color" || id == L"photo_wb")

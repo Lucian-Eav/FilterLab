@@ -21,4 +21,12 @@ else
     Y=effect;
 end
 info.Creative=creativeInfo;
+for k=1:numel(C.AutoSteps)
+    step=C.AutoSteps{k};
+    if strcmp(step.Goal,'look')
+        Y=fl_looks('apply',Y,step.Preset,step.Strength,step.EV);
+    else
+        [Y,info.AutoNote]=fl_auto_adjust(Y,step.Goal,step.Strength);
+    end
+end
 end

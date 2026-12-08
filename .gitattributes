@@ -10,4 +10,5 @@
 # git archive should not ship the historical compiler products and SDK files.
 /图片处理器.v* export-ignore
 /图片处理器v3.* export-ignore
+/图片处理器v3.4.1 -export-ignore
 /图片处理器v4.0 export-ignore

@@ -9,7 +9,7 @@ if ~isdeployed
     core=fullfile(fileparts(mfilename('fullpath')),'core');
     if ~strcmp(which('fl_photo_spec'),fullfile(core,'fl_photo_spec.m')), addpath(core); end
 end
-opt=struct('Visible','on','File','');
+opt=struct('Visible','on','File','','ChatBridge','','SubjectBridge','');
 if mod(nargin,2), error('FL_photo:args','请使用名称和值成对的选项。'); end
 for k=1:2:nargin
     key=char(varargin{k});
@@ -29,13 +29,13 @@ ST=struct('Original',[],'Working',[],'Preview',[],'PreviewResult',[],'FullResult
 controls=struct(); dragStart=[]; dragCenter=[]; history={}; historyIndex=0;
 cropDrag=struct(); cropReturn=struct(); strokePoints=[]; strokeActive=false; spatialPanel=[];
 spectrumBase=[]; % Unmarked spectrum thumbnail depends only on the working geometry.
-fig=uifigure('Name','FilterLab 3.4.1 · 图像工作室','Position',[90 70 1320 860], ...
+fig=uifigure('Name','FilterLab 4.2 · 图像工作室','Position',[90 70 1320 860], ...
     'Color',C.bg,'Visible','off','Tag','PhotoFigure');
 fig.AutoResizeChildren='off';
 fl_style_dark(fig);
 lessonFigure=[];
 fig.CloseRequestFcn=@(~,~)closeApp();
-fig.DeleteFcn=@(~,~)closeLesson();
+fig.DeleteFcn=@(~,~)closeChildren();
 shell=uigridlayout(fig,[2 1],'RowHeight',{'1x',38},'RowSpacing',0,'Padding',[0 0 0 0],'BackgroundColor',C.bg);
 workspaceTabs=uitabgroup(shell,'Tag','FilterLabWorkspaces');
 homePage=uitab(workspaceTabs,'Title','首页','Tag','StudioHome','BackgroundColor',C.bg);
@@ -47,7 +47,7 @@ samplingPage=uitab(workspaceTabs,'Title','空间采样','Tag','SamplingPage','Ba
 fl_style_dark(workspaceTabs);
 samplingPanel=[];
 footer=uigridlayout(shell,[1 3],'ColumnWidth',{'1x',104,116},'Padding',[12 3 12 3],'BackgroundColor',theme.Panel);
-draftNotice=uilabel(footer,'Text','FilterLab 3.4.1','FontColor',C.muted,'Tag','DraftNotice');
+draftNotice=uilabel(footer,'Text','','FontColor',C.muted,'Tag','DraftNotice');
 saveButton=uibutton(footer,'Text','临时保存','Tag','SaveStudioDraft','BackgroundColor',theme.Button,'FontColor',C.text, ...
     'Tooltip','保存已打开的工作区和照片，快捷键 Ctrl+S','ButtonPushedFcn',@(~,~)uiRun(@saveFromButton));
 uibutton(footer,'Text','打开草稿…','Tag','OpenStudioDraft','BackgroundColor',theme.Button,'FontColor',C.text, ...
@@ -59,12 +59,19 @@ layout=uigridlayout(photoPage,[3 1],'RowHeight',{66,'1x',42},'Padding',[16 12 16
 openBtn=[]; resetBtn=[]; sourceLabel=[]; savePresetBtn=[]; loadPresetBtn=[]; exportBtn=[]; spatialBtn=[];
 % Variables shared by the on-demand editor and its sibling callbacks.
 editorReady=false; landing=[];
+autoGoal=[]; autoStrength=[]; autoApply=[]; autoNumber=[];
+autoFull=[]; autoSmall=[]; ST.AutoPending=[];
+lookUI=[]; advice=[]; lookPreset=1; queue={}; queueIndex=0;
+measuredAdvice=[]; subjectJob=[]; subjectTimer=[]; subjectKey=''; followsAdvice=false;
+subjectCache=containers.Map('KeyType','char','ValueType','any');
+ST.QueueIndex=0; ST.QueueCount=0; ST.LookAdvice=[];
 undoBtn=[]; redoBtn=[]; cropQuickBtn=[]; historyLabel=[]; restoreBtn=[];
 lessonViewButton=[]; splitLabel=[];
 viewDrop=[]; zoomDrop=[]; splitSlider=[]; splitText=[]; ax=[]; img=[]; divider=[];
 cropShades=[]; cropFrame=[]; cropHandles=[]; maskOverlay=[]; focusGuide=[];
 brushTrail=[]; brushRing=[]; welcome=[]; leftBtn=[]; rightBtn=[]; upBtn=[]; downBtn=[];
 viewHint=[]; sizeLabel=[]; toolDrop=[]; toolStack=[]; toolPages=struct(); activePage='';
+chatPane=[]; chatUI=[]; chatButton=[];
 chrome=struct(); layoutClass='';
 callbacks=struct('Change',@(key,value)uiRun(@()creativeChange(key,value)), ...
     'Tool',@(tool)uiRun(@()setTool(tool)),'Mask',@(op)uiRun(@()maskOperation(op)), ...
@@ -85,7 +92,7 @@ status=label(layout,'准备就绪 · 打开 JPEG、PNG、TIFF 或 BMP',C.muted,1
 fig.SizeChangedFcn=@(~,~)refreshViewport();
 status.Layout.Row=3;
 fig.WindowKeyPressFcn=@(~,e)uiRun(@()keyPress(e));
-actions=struct('Open',@loadFile,'SetSpec',@setSpec,'SetView',@setView,'SetZoom',@setZoom, ...
+actions=struct('Open',@openSingle,'SetSpec',@setSpec,'SetView',@setView,'SetZoom',@setZoom, ...
     'SetSplit',@setSplit,'Pan',@panPixels,'Reset',@reset,'Export',@exportTo, ...
     'SavePreset',@savePreset,'LoadPreset',@loadPreset,'Undo',@undo,'Redo',@redo, ...
     'Rotate',@rotatePhoto,'Flip',@flipPhoto,'Crop',@cropPhoto,'RestoreGeometry',@restoreGeometry, ...
@@ -96,6 +103,11 @@ actions=struct('Open',@loadFile,'SetSpec',@setSpec,'SetView',@setView,'SetZoom',
     'SetCreative',@setCreative,'SetTool',@setTool,'MaskOperation',@maskOperation, ...
     'PaintMask',@paintMask,'PaintFrequency',@paintFrequency,'SetFocus',@setFocus,'EnterEditor',@enterEditor,'OpenSpectrumLesson',@openLesson);
 actions.OpenHomeTask=@openHomeTask; actions.SaveDraft=@saveDraft; actions.LoadDraft=@loadDraft;
+actions.PreviewAuto=@previewAuto; actions.ApplyAuto=@applyAuto;
+actions.OpenLooks=@openLooks; actions.PreviewLook=@previewLook; actions.RecommendLook=@recommendLook;
+actions.OpenQueue=@openQueue; actions.MoveQueue=@moveQueue; actions.PastePixels=@pastePixels;
+actions.CopyPixels=@currentOutput; actions.PasteClipboard=@pasteClipboard; actions.CopyClipboard=@copyClipboard;
+actions.JPEGPreview=@jpegPreview; actions.OpenJPEG=@openJPEG;
 actions.ListDrafts=@()fl_draft_store('list');
 setappdata(fig,'StudioRestore',@restoreSession);
 setappdata(fig,'PhotoActions',actions); publish(); updateEnabled();
@@ -105,7 +117,7 @@ perf.ShellSeconds=toc(startupClock); setappdata(fig,'PhotoPerformance',perf);
 if ~isempty(opt.File)
     % Assemble the populated window before its first visible paint.
     try
-        loadFile(char(opt.File));
+        openSingle(char(opt.File));
         directFileOpen=false;
         fig.Visible=opt.Visible;
     catch ex
@@ -125,6 +137,11 @@ end
     function closeLesson()
         if ~isempty(lessonFigure) && isgraphics(lessonFigure,'figure'), delete(lessonFigure); end
         lessonFigure=[];
+    end
+    function closeChildren()
+        stopSubject();
+        if ~isempty(chatUI), chatUI.Close(); end
+        closeLesson();
     end
     function enterEditor()
         workspaceTabs.SelectedTab=photoPage;
@@ -208,42 +225,36 @@ end
                 'RowSpacing',6,'BackgroundColor',C.panel,'Tag','PhotoInspector');
             side.Layout.Column=2; side.Layout.Row=1;
             inspectorTitle=label(side,'编辑工具',C.text,16,'PhotoInspectorTitle'); inspectorTitle.FontWeight='bold';
-            items={'基础调整  /  色彩校正','基础调整  /  去噪','基础调整  /  锐化与细节', ...
+            items={'自动调节','照片风格  /  识别与推荐','基础调整  /  色彩校正','基础调整  /  去噪','基础调整  /  锐化与细节', ...
                 '构图与局部  /  裁剪与旋转','构图与局部  /  局部蒙版', ...
                 '创意滤镜  /  频域画笔','创意滤镜  /  微缩景观','创意滤镜  /  运动轨迹','创意滤镜  /  照片滤波器'};
-            tags={'PhotoTabColor','PhotoTabDenoise','PhotoTabSharpen','PhotoTabEdit','PhotoTabMask', ...
+            tags={'PhotoTabAuto','PhotoTabLooks','PhotoTabColor','PhotoTabDenoise','PhotoTabSharpen','PhotoTabEdit','PhotoTabMask', ...
                 'PhotoTabFrequency','PhotoTabTilt','PhotoTabMotion','PhotoTabClassic'};
-            toolDrop=uidropdown(side,'Items',items,'ItemsData',tags,'Value','PhotoTabColor','Tag','PhotoToolSelect', ...
+            toolBar=uigridlayout(side,[1 2],'ColumnWidth',{'1x',72},'Padding',[0 0 0 0],'ColumnSpacing',4,'BackgroundColor',C.panel);
+            toolDrop=uidropdown(toolBar,'Items',items,'ItemsData',tags,'Value','PhotoTabAuto','Tag','PhotoToolSelect', ...
                 'FontName','Microsoft YaHei UI','FontSize',13,'BackgroundColor',C.input,'FontColor',C.text, ...
                 'ValueChangedFcn',@(s,~)uiRun(@()chooseInspector(s.Value)));
+            chatButton=button(toolBar,'看图助手','PhotoEditorChat',@(~,~)uiRun(@openChat));
             toolStack=uigridlayout(side,[1 1],'Padding',[0 0 0 0],'BackgroundColor',C.panel,'Tag','PhotoToolPanels');
-            selectToolTab('PhotoTabColor');
+            selectToolTab('PhotoTabAuto');
             footer=label(side,'sRGB 工作空间   ·   原片保留',C.muted,11,'PhotoProfile');
             footer.Tooltip='P3 / Adobe RGB 请先转换为 sRGB。导出尺寸跟随裁剪与旋转结果。';
             fig.WindowButtonMotionFcn=@(~,~)dragPhoto(); fig.WindowButtonUpFcn=@(~,~)uiRun(@finishStroke);
             fig.WindowScrollWheelFcn=@(~,e)panPixels(0,60*e.VerticalScrollCount);
-            header=uigridlayout(layout,[1 3],'ColumnWidth',{'1x',416,112},'RowSpacing',4, ...
+            header=uigridlayout(layout,[1 3],'ColumnWidth',{'1x',54,112},'RowSpacing',4, ...
                 'Padding',[0 0 0 0],'ColumnSpacing',14,'BackgroundColor',C.bg,'Visible','off','Tag','PhotoEditorHeader');
             header.Layout.Row=1; header.Layout.Column=1;
             fileGroup=uigridlayout(header,[1 2],'ColumnWidth',{96,'1x'},'Padding',[0 0 0 0], ...
                 'ColumnSpacing',12,'BackgroundColor',C.bg,'Tag','PhotoFileGroup');
             editorOpen=button(fileGroup,'打开照片…','PhotoOpen',@(~,~)uiRun(@openDialog));
-            identity=uigridlayout(fileGroup,[2 1],'RowHeight',{'1x','1.5x'},'RowSpacing',0, ...
-                'Padding',[0 0 0 0],'BackgroundColor',C.bg);
-            label(identity,'照片编辑',C.muted,11,'PhotoTitle');
-            sourceLabel=label(identity,'未打开照片',C.text,15,'PhotoSource'); sourceLabel.FontWeight='bold';
-            aux=uigridlayout(header,[1 4],'ColumnWidth',{126,'1x',1,72},'ColumnSpacing',10, ...
-                'Padding',[0 3 0 3],'BackgroundColor',C.bg,'Tag','PhotoSecondaryCommands');
-            spatialBtn=button(aux,'空间域滤波实验室','PhotoSpatial',@(~,~)uiRun(@sendToSpatial));
-            spatialBtn.Tooltip='用当前编辑结果进行邻域滤波实验';
-            presets=uigridlayout(aux,[1 2],'ColumnWidth',{'1x','1x'},'ColumnSpacing',3, ...
-                'Padding',[0 0 0 0],'BackgroundColor',C.bg,'Tag','PhotoPresetGroup');
-            savePresetBtn=button(presets,'保存参数','PhotoPresetSave',@(~,~)uiRun(@savePresetDialog));
-            loadPresetBtn=button(presets,'载入参数','PhotoPresetLoad',@(~,~)uiRun(@loadPresetDialog));
-            uipanel(aux,'BackgroundColor',theme.Rule,'BorderType','none','Tag','PhotoResetDivider');
-            resetBtn=button(aux,'重置全部','PhotoReset',@(~,~)uiRun(@reset));
-            resetBtn.BackgroundColor=theme.Button; resetBtn.FontColor=theme.White;
-            resetBtn.Tooltip='重置当前照片的调整、创意效果与构图，可撤销';
+            sourceLabel=label(fileGroup,'未打开照片',C.text,16,'PhotoSource'); sourceLabel.FontWeight='bold';
+            menu=uicontextmenu(fig);
+            aux=button(header,'···','PhotoSecondaryCommands',@(src,~)openEditorMenu(src,menu));
+            aux.Tooltip='更多编辑操作'; aux.ContextMenu=menu;
+            spatialBtn=uimenu(menu,'Text','发送到空间域滤波实验室','Tag','PhotoSpatial','MenuSelectedFcn',@(~,~)uiRun(@sendToSpatial));
+            savePresetBtn=uimenu(menu,'Text','保存参数…','Tag','PhotoPresetSave','Separator','on','MenuSelectedFcn',@(~,~)uiRun(@savePresetDialog));
+            loadPresetBtn=uimenu(menu,'Text','载入参数…','Tag','PhotoPresetLoad','MenuSelectedFcn',@(~,~)uiRun(@loadPresetDialog));
+            resetBtn=uimenu(menu,'Text','重置全部','Tag','PhotoReset','Separator','on','MenuSelectedFcn',@(~,~)uiRun(@reset));
             exportBtn=button(header,'导出照片…','PhotoExport',@(~,~)uiRun(@exportDialog));
             exportBtn.BackgroundColor=theme.Accent; exportBtn.FontColor=theme.White; exportBtn.FontWeight='bold';
             chrome=struct('Head',header,'Body',body,'View',view,'Side',side,'ViewBar',viewBar, ...
@@ -268,6 +279,9 @@ end
 
     function h=label(parent,txt,color,sz,tag)
         h=uilabel(parent,'Text',txt,'FontColor',color,'FontSize',sz,'Tag',tag,'FontName','Microsoft YaHei UI');
+    end
+    function openEditorMenu(src,menu)
+        pos=getpixelposition(src,true); open(menu,round(pos(1)),round(pos(2)));
     end
     function h=button(parent,txt,tag,cb)
         h=uibutton(parent,'Text',txt,'Tag',tag,'ButtonPushedFcn',cb, ...
@@ -298,6 +312,28 @@ end
         if ~built, return; end
         page=toolPages.(tag);
         switch char(tag)
+            case 'PhotoTabAuto'
+                g=controlGrid(page,8);
+                autoGoal=uidropdown(g,'Items',{'自然调光','提亮暗部','淡化纸面阴影','减轻屏摄条纹','频域柔化细纹','频域细节增强'}, ...
+                    'ItemsData',{'natural','shadows','paper','stripes','freqsoft','freqdetail'},'Tag','PhotoAutoGoal', ...
+                    'BackgroundColor',C.input,'FontColor',C.text, ...
+                    'ValueChangedFcn',@(~,~)uiRun(@previewAutoControls));
+                label(g,'效果强度 (%)',C.text,12,'PhotoAutoStrengthLabel');
+                autoStrength=uislider(g,'Limits',[0 100],'Value',100,'Tag','PhotoAutoStrength', ...
+                    'MajorTicks',[],'MinorTicks',[],'FontColor',C.text, ...
+                    'ValueChangedFcn',@(~,~)uiRun(@previewAutoControls));
+                autoNumber=fl_slider_pair(g,autoStrength,'PhotoAutoNumber',1,'%.0f',1, ...
+                    'BackgroundColor',C.input,'FontColor',C.text);
+                autoApply=button(g,'应用到照片','PhotoAutoApply',@(~,~)uiRun(@applyAuto));
+                button(g,'照片风格与智能推荐…','PhotoBrowseLooks',@(~,~)uiRun(@openLooks));
+                button(g,'粘贴系统剪贴板图片','PhotoPasteImage',@(~,~)uiRun(@pasteClipboard));
+            case 'PhotoTabLooks'
+                cb=struct('Back',@()uiRun(@()moveQueue(-1)),'Next',@()uiRun(@()moveQueue(1)), ...
+                    'Add',@()uiRun(@()openPhotoDialog(true)),'Recommend',@()uiRun(@recommendLook), ...
+                    'Adjust',@()uiRun(@adjustLook),'Pick',@(k)uiRun(@()pickLook(k)),'Apply',@()uiRun(@applyAuto), ...
+                    'Copy',@()uiRun(@copyClipboard),'Paste',@()uiRun(@pasteClipboard), ...
+                    'Chat',@openChat);
+                lookUI=FL_look_panel(page,theme,cb);
             case 'PhotoTabColor'
                 cg=controlGrid(page,21); addFlag(cg,'ColorEnable','启用色彩校正',1);
                 addFlag(cg,'AutoWB','自动白平衡（谨慎使用）',2);
@@ -398,7 +434,10 @@ end
         creative=fl_creative_spec();
         [P,Q,full,ps,fs,info]=calculate(X,spec,false,creative,{},size(X));
         previewSeconds=toc(previewClock);
+        stopSubject(); subjectKey=''; measuredAdvice=[];
+        if ~isempty(chatUI), chatUI.Reset(); backFromChat(); end
         ST.Original=X; ST.Working=X; ST.Preview=P; ST.PreviewResult=Q; ST.FullResult=full;
+        advice=[]; ST.LookAdvice=[]; lookPreset=1;
         ST.PreviewStages=ps; ST.FullStages=fs; ST.Info=info;
         ST.FullValid=~isempty(full); ST.Spec=spec; ST.Source=meta.Source; ST.Meta=meta; ST.OutputMeta=meta;
         ST.Creative=creative; ST.Tool='none'; ST.ShowMask=false; ST.Spectrum=[]; spectrumBase=[];
@@ -406,12 +445,15 @@ end
         ST.Geometry={}; ST.CropActive=false; ST.CropRect=[]; ST.CropRatio=0;
         if ~isempty(ratioDrop), ratioDrop.Value=0; end
         cropDrag=struct(); cropReturn=struct(); stopDrag();
+        clearAuto(); selectToolTab('PhotoTabAuto');
+        autoGoal.Value='natural'; autoStrength.Value=100; autoNumber.Value=100;
         history={snapshot('打开照片')}; historyIndex=1;
         ST.Zoom='fit'; ST.Center=[(size(X,2)+1)/2 (size(X,1)+1)/2];
         [~,name,ext]=fileparts(path); sourceLabel.Text=[name ext]; sourceLabel.Tooltip=meta.Source;
         zoomDrop.Value='fit'; resetViewSliders(); syncControls(); render();
         status.Text=sprintf('已载入 %d × %d · 预览 %d × %d · %s',meta.Width,meta.Height,size(P,2),size(P,1),meta.ProfileNote);
         clear done; % Release Busy and restore enabled controls before timing the open.
+        if nargin==1, previewAuto('natural',100); end
         if ~isgraphics(fig), return; end
         if strcmp(fig.Visible,'on'), drawnow nocallbacks; end
         perf.LastOpenSeconds=toc(openClock); perf.LastDecodeSeconds=decodeSeconds;
@@ -426,6 +468,8 @@ end
     end
     function changed=applyState(next,geometry,name,record,creative)
         if nargin<5, creative=ST.Creative; end
+        creative=fl_creative_spec(creative);
+        if ~isempty(ST.AutoPending), clearAuto(); render(); end
         changed=~(isequal(next,ST.Spec)&&isequal(geometry,ST.Geometry)&&isequal(creative,ST.Creative));
         if ~changed, return; end
         changedGeometry=~isequal(geometry,ST.Geometry);
@@ -472,7 +516,9 @@ end
         if changedSpectrum, ST.Spectrum=[]; end
         ST.Spec=next; ST.Geometry=geometry; ST.Creative=creative; ST.CropActive=false; stopDrag();
         if record&&~isempty(ST.Original), recordSnapshot(name); end
-        syncControls(); render(); status.Text=[name ' · Ctrl+Z 撤销 · 导出使用编辑后的完整分辨率'];
+        syncControls(); render();
+        if strcmp(activePage,'PhotoTabLooks'), refreshLooks(); end
+        status.Text=[name ' · Ctrl+Z 撤销 · 导出使用编辑后的完整分辨率'];
     end
     function recordSnapshot(name)
         history=history(1:historyIndex); history{end+1}=snapshot(name);
@@ -483,6 +529,7 @@ end
         state=struct('Spec',ST.Spec,'Geometry',{ST.Geometry},'Creative',ST.Creative,'Label',name);
     end
     function undo()
+        if ~ST.Busy && ~isempty(ST.AutoPending), clearAuto(); render(); updateEnabled(); return; end
         if ST.Busy||ST.CropActive||historyIndex<=1, return; end
         target=historyIndex-1; state=history{target};
         applyState(state.Spec,state.Geometry,['撤销至：' state.Label],false,state.Creative);
@@ -550,7 +597,7 @@ end
         context=struct('OriginalSize',originalSize,'Geometry',{geometry});
         if nargin<7||isempty(p), p=fl_photo_resize(x,1200); end
         full=[]; fs=struct();
-        if needFull||spec.AutoNoise||creative.FrequencyEnable||~strcmp(creative.ClassicType,'off')
+        if needFull||spec.AutoNoise||creative.FrequencyEnable||~strcmp(creative.ClassicType,'off')||~isempty(creative.AutoSteps)
             [full,info,fs]=fl_photo_pipeline(x,spec,creative,context);
             [q,ps]=fullThumbnail(full,fs,p);
         else
@@ -634,6 +681,9 @@ end
     end
     function openHomeTask(task)
         switch task
+            case 'PhotoLooks', openLooks();
+            case 'AutoAdjust'
+                enterEditor(); chooseInspector('PhotoTabAuto');
             case 'Drafts', browseDrafts();
             case 'SpectrumLesson', openLesson();
             case {'moire','document','motion','allpass','burst','sharpness','watermark','optics','dehaze','summary'}
@@ -663,7 +713,14 @@ end
                 'Tool','ShowMask','CropActive','CropRect','CropRatio'};
             d=struct();
             for j=1:numel(fields), d.(fields{j})=ST.(fields{j}); end
-            d.Page=activePage; d.History=history; d.HistoryIndex=historyIndex; session.Photo=d;
+            d.Page=activePage; d.History=history; d.HistoryIndex=historyIndex;
+            d.AutoPending=ST.AutoPending;
+            if numel(queue)>1
+                d.Queue=queue; d.QueueIndex=queueIndex;
+                % Current pixels and current history already live in d.
+                d.Queue{queueIndex}.Pixels=[]; d.Queue{queueIndex}.Saved=[];
+            end
+            session.Photo=d;
         end
         modules={spatialPanel,'Spatial';extendedPanel,'Extended';samplingPanel,'Sampling'};
         for j=1:size(modules,1)
@@ -686,7 +743,8 @@ end
     function restored = loadDraft(path)
         data=fl_draft_store('read',path);
         % Restore offscreen first; a damaged draft cannot replace current edits.
-        fresh=FL_photo('Visible','off'); target=getappdata(fresh,'StudioRestore');
+        fresh=FL_photo('Visible','off','ChatBridge',opt.ChatBridge,'SubjectBridge',opt.SubjectBridge);
+        target=getappdata(fresh,'StudioRestore');
         try
             target(data);
             set(fresh,'Visible',fig.Visible);
@@ -701,12 +759,26 @@ end
     function restoreSession(data)
         if isfield(data,'Photo')
             d=data.Photo; loadFile(d.Meta.Source,d.Original,d.Meta);
+            queue={makeEntry(d.Meta.Source,d.Original,d.Meta)}; queueIndex=1;
+            if isfield(d,'Queue')
+                queue=d.Queue; queueIndex=d.QueueIndex;
+                queue{queueIndex}=makeEntry(d.Meta.Source,d.Original,d.Meta);
+            end
             applyState(d.Spec,d.Geometry,'恢复临时保存',false,d.Creative);
             if ~isempty(d.Page), selectToolTab(d.Page); end
             setSplit(d.Split); setView(d.ViewMode); setZoom(d.Zoom); ST.Center=d.Center;
             ST.Tool=d.Tool; ST.ShowMask=d.ShowMask; setCropRatio(d.CropRatio);
             if d.CropActive, beginCrop(); setCropRect(d.CropRect); end
             history=d.History; historyIndex=d.HistoryIndex; updateEnabled(); render(); publish();
+            if strcmp(activePage,'PhotoTabLooks'), refreshLooks(); end
+            if isfield(d,'AutoPending') && ~isempty(d.AutoPending)
+                restorePending(d.AutoPending);
+            elseif strcmp(activePage,'PhotoTabAuto') && ~isempty(ST.Creative.AutoSteps)
+                step=ST.Creative.AutoSteps{end};
+                if ~strcmp(step.Goal,'look')
+                    autoGoal.Value=step.Goal; autoStrength.Value=step.Strength; autoNumber.Value=step.Strength;
+                end
+            end
         end
         if isfield(data,'Extended')
             other=getappdata(openExtended(),'ExtendedActions'); other.RestoreDraft(data.Extended);
@@ -777,6 +849,12 @@ end
     end
     function selectToolTab(tag)
         tag=char(tag);
+        if ~isempty(chatPane), chatPane.Visible='off'; end
+        if ~isempty(ST.AutoPending)
+            keep=strcmp(tag,'PhotoTabLooks') && strcmp(ST.AutoPending.Goal,'look') || ...
+                strcmp(tag,'PhotoTabAuto') && ~strcmp(ST.AutoPending.Goal,'look');
+            if ~keep, clearAuto(); render(); end
+        end
         if ~isfield(toolPages,tag)
             p=uipanel(toolStack,'BorderType','none','BackgroundColor',C.panel,'Tag',tag,'Visible','off');
             p.Layout.Row=1; p.Layout.Column=1; toolStack.RowHeight={'1x'}; toolPages.(tag)=p;
@@ -795,6 +873,330 @@ end
         elseif ~strcmp(ST.Tool,'none') || strcmp(ST.ViewMode,'spectrum')
             setTool('none');
         end
+        if strcmp(tag,'PhotoTabAuto'), previewAuto(autoGoal.Value,autoStrength.Value); end
+        if strcmp(tag,'PhotoTabLooks'), refreshLooks(); end
+    end
+    function previewAuto(goal,strength)
+        requirePhoto(); if ST.Busy || ST.CropActive, return; end
+        goal=validatestring(goal,{'natural','shadows','paper','stripes','freqsoft','freqdetail'});
+        selectToolTab('PhotoTabAuto');
+        beginBusy('正在计算自动调节预览…'); done=onCleanup(@finishBusy); %#ok<NASGU>
+        % Meter regular fit previews on the thumbnail. Periodic interference
+        % must be detected before resampling, at the original pixel spacing.
+        candidate=[];
+        if ST.FullValid || any(strcmp(goal,{'stripes','freqsoft','freqdetail'})) || strcmp(ST.Zoom,'100')
+            ensureFull(); [candidate,note]=fl_auto_adjust(ST.FullResult,goal,strength);
+            small=fl_photo_resize(candidate,1200);
+        else
+            if isempty(ST.PreviewResult), prepareBrushPhoto(); end
+            [small,note]=fl_auto_adjust(ST.PreviewResult,goal,strength);
+        end
+        autoFull=candidate; autoSmall=small;
+        ST.AutoPending=struct('Goal',goal,'Strength',strength);
+        autoGoal.Value=goal; autoStrength.Value=strength; autoNumber.Value=strength;
+        ST.Tool='none'; ST.ShowMask=false;
+        if ~any(strcmp(ST.ViewMode,{'result','split'})), ST.ViewMode='split'; viewDrop.Value='split'; end
+        render(); status.Text=note;
+    end
+    function previewAutoControls()
+        previewAuto(autoGoal.Value,autoStrength.Value);
+    end
+    function clearAuto()
+        ST.AutoPending=[]; autoFull=[]; autoSmall=[]; followsAdvice=false;
+    end
+    function openLooks()
+        if ST.Busy || ST.CropActive, return; end
+        enterEditor(); chooseInspector('PhotoTabLooks');
+    end
+    function [pixels,settings]=chatPhoto()
+        requirePhoto();
+        if ST.Busy || ST.CropActive, error('FL_photo:chatBusy','请先完成当前编辑。'); end
+        if ~isempty(ST.AutoPending)
+            pixels=autoSmall;
+        else
+            if isempty(ST.PreviewResult), prepareBrushPhoto(); end
+            pixels=ST.PreviewResult;
+        end
+        settings=struct('preset',0,'strength',80,'ev',0);
+        if ~isempty(ST.AutoPending) && strcmp(ST.AutoPending.Goal,'look')
+            settings=struct('preset',lookPreset-1,'strength',round(lookUI.Strength.Value),'ev',lookUI.EV.Value);
+        elseif ~isempty(ST.AutoPending)
+            settings.repairGoal=ST.AutoPending.Goal;
+            settings.repairSettings=struct('strength',round(ST.AutoPending.Strength));
+        end
+    end
+    function openChat()
+        requirePhoto();
+        if isempty(chatUI)
+            chatPane=uipanel(toolStack,'BorderType','none','BackgroundColor',C.panel,'Visible','off');
+            chatPane.Layout.Row=1; chatPane.Layout.Column=1;
+            chatUI=FL_photo_chat_panel(chatPane,theme,@chatPhoto,@previewChat,@backFromChat,opt.ChatBridge);
+        end
+        chatUI.RefreshPhoto();
+        toolPages.(activePage).Visible='off'; chatPane.Visible='on';
+    end
+    function backFromChat()
+        chatPane.Visible='off'; toolPages.(activePage).Visible='on';
+    end
+    function previewChat(suggestion)
+        if ST.Busy || ST.CropActive, error('FL_photo:chatBusy','请先完成当前编辑。'); end
+        switch suggestion.action
+            case 'preview'
+                previewLook(suggestion.preset+1,suggestion.strength,suggestion.ev);
+            otherwise
+                previewAuto(suggestion.action,suggestion.strength);
+        end
+    end
+    function refreshLooks()
+        if isempty(ST.Original), return; end
+        if isempty(ST.PreviewResult), prepareBrushPhoto(); end
+        meter=ST.PreviewResult;
+        if isequal(ST.Spec,fl_photo_spec()) && isequal(ST.Creative,fl_creative_spec())
+            % The default sharpening and denoising can shift median luma by a code value.
+            meter=ST.Working;
+        end
+        measuredAdvice=fl_looks('recommend',meter,ST.PreviewResult);
+        advice=measuredAdvice;
+        if measuredAdvice.Preset~=1
+            updateSubject();
+        end
+        showAdvice(); drawLookTiles(); updateEnabled(); publish();
+    end
+    function showAdvice()
+        names=fl_looks('names');
+        lookUI.Subject.Text=['识别主题 · ' char(advice.Subject)];
+        if ~isempty(subjectJob), lookUI.Subject.Text=[lookUI.Subject.Text ' · 正在细分…']; end
+        lookUI.Recommend.Text=sprintf('使用推荐 · %s  |  %.0f%%  %+.2f EV',names{advice.Preset},advice.Strength,advice.EV);
+        if isempty(ST.AutoPending) || ~strcmp(ST.AutoPending.Goal,'look')
+            lookPreset=1; lookUI.Strength.Value=advice.Strength; lookUI.EV.Value=advice.EV;
+        end
+    end
+    function updateSubject()
+        % Hash the actual input pixels so clipboard images and overwritten files are distinct.
+        if isempty(subjectKey)
+            pixels=fl_photo_resize(ST.Original,896);
+            bytes=uint8(255*pixels);
+            digest=java.security.MessageDigest.getInstance('SHA-256');
+            digest.update(typecast(uint32(size(bytes)),'int8')); digest.update(typecast(bytes(:),'int8'));
+            subjectKey=char(reshape(dec2hex(typecast(digest.digest(),'uint8'),2).',1,[]));
+        end
+        if isKey(subjectCache,subjectKey)
+            fine=subjectCache(subjectKey);
+            if fine.ok, advice=fl_looks('refine',measuredAdvice,fine); end
+            return
+        end
+        if ~isempty(subjectJob), return; end
+        bridge=opt.SubjectBridge;
+        if isempty(bridge)
+            paths=fl_app_paths(); bridge=fullfile(paths.Assets,'chat','analyze-photo.ps1');
+        end
+        if ~ispc || ~isfile(bridge), return; end
+        try
+            if ~exist('pixels','var'), pixels=fl_photo_resize(ST.Original,896); end
+            subjectJob=fl_photo_chat_job('start',bridge,pixels);
+            subjectTimer=timer('ExecutionMode','fixedSpacing','Period',.45,'StartDelay',.25, ...
+                'Tag','FilterLabPhotoSubject','TimerFcn',@(src,~)pollSubject(src,subjectKey));
+            start(subjectTimer);
+        catch
+            stopSubject(); subjectCache(subjectKey)=struct('ok',false);
+        end
+    end
+    function pollSubject(src,key)
+        if ~isequal(src,subjectTimer) || ~strcmp(key,subjectKey) || ST.Busy || ST.CropActive, return; end
+        try
+            fine=fl_photo_chat_job('pollSubject',subjectJob);
+            if isempty(fine), return; end
+        catch
+            fine=struct('ok',false);
+        end
+        stopSubject(); subjectCache(key)=fine;
+        if ~strcmp(activePage,'PhotoTabLooks'), return; end
+        if fine.ok, advice=fl_looks('refine',measuredAdvice,fine); end
+        showAdvice();
+        if fine.ok && followsAdvice && ~isempty(ST.AutoPending)
+            recommendLook();
+        else
+            if isempty(ST.AutoPending), drawLookTiles(); end
+            publish();
+        end
+    end
+    function stopSubject()
+        if ~isempty(subjectTimer)
+            old=subjectTimer; subjectTimer=[]; stop(old); delete(old);
+        end
+        if ~isempty(subjectJob)
+            old=subjectJob; subjectJob=[]; fl_photo_chat_job('close',old);
+        end
+    end
+    function drawLookTiles()
+        thumb=fl_photo_resize(ST.PreviewResult,120);
+        names=fl_looks('names');
+        for k=1:numel(lookUI.Pictures)
+            pixels=fl_looks('apply',thumb,k,lookUI.Strength.Value,lookUI.EV.Value);
+            lookUI.Pictures(k).ImageSource=uint8(255*pixels);
+            selected=k==lookPreset;
+            if selected
+                weight='bold'; col=theme.Accent; lookUI.Captions(k).Text=['✓ ' names{k}];
+            else
+                weight='normal'; col=theme.Button; lookUI.Captions(k).Text=names{k};
+            end
+            lookUI.Captions(k).FontWeight=weight; lookUI.Captions(k).BackgroundColor=col;
+        end
+    end
+    function recommendLook()
+        if isempty(advice), openLooks(); end
+        requirePhoto(); previewLook(advice.Preset,advice.Strength,advice.EV,true);
+    end
+    function pickLook(preset)
+        previewLook(preset,lookUI.Strength.Value,lookUI.EV.Value);
+    end
+    function adjustLook()
+        pickLook(lookPreset);
+    end
+    function previewLook(preset,strength,ev,follow)
+        requirePhoto(); if ST.Busy || ST.CropActive, return; end
+        followsAdvice=nargin>3 && follow;
+        selectToolTab('PhotoTabLooks');
+        if isempty(advice), refreshLooks(); end
+        step=struct('Goal','look','Preset',preset,'Strength',strength,'EV',ev, ...
+            'MeterStrength',advice.Strength,'MeterEV',advice.EV);
+        beginBusy('正在预览照片风格…'); done=onCleanup(@finishBusy); %#ok<NASGU>
+        if isempty(ST.PreviewResult), prepareBrushPhoto(); end
+        if ST.FullValid || strcmp(ST.Zoom,'100')
+            ensureFull(); candidate=fl_looks('apply',ST.FullResult,preset,strength,ev);
+            small=fl_photo_resize(candidate,1200);
+        else
+            candidate=[]; small=fl_looks('apply',ST.PreviewResult,preset,strength,ev);
+        end
+        autoFull=candidate; autoSmall=small; ST.AutoPending=step;
+        lookPreset=preset; lookUI.Strength.Value=strength; lookUI.EV.Value=ev;
+        ST.Tool='none'; ST.ShowMask=false;
+        if ~any(strcmp(ST.ViewMode,{'split','result'})), ST.ViewMode='result'; viewDrop.Value='result'; end
+        drawLookTiles(); render(); names=fl_looks('names');
+        status.Text=sprintf('风格预览 · %s · %.0f%% · %+.2f EV',names{preset},strength,ev);
+    end
+    function restorePending(step)
+        if strcmp(step.Goal,'look'), previewLook(step.Preset,step.Strength,step.EV);
+        else, previewAuto(step.Goal,step.Strength); end
+    end
+    function openSingle(path)
+        loadFile(path);
+        queue={makeEntry(ST.Source,[],[])}; queueIndex=1; updateEnabled(); publish();
+    end
+    function entry=makeEntry(path,pixels,meta)
+        entry=struct('Path',char(path),'Pixels',pixels,'Meta',meta,'Saved',[]);
+    end
+    function openQueue(paths)
+        paths=cellstr(paths);
+        if isempty(paths), return; end
+        entries=cellfun(@(p)makeEntry(p,[],[]),paths,'UniformOutput',false);
+        readEntry(entries{1}); queue=reshape(entries,1,[]); queueIndex=1;
+        openLooks(); recommendLook();
+    end
+    function appendPaths(paths)
+        if isempty(queue), openQueue(paths); return; end
+        entries=cellfun(@(p)makeEntry(p,[],[]),cellstr(paths),'UniformOutput',false);
+        queue=[queue reshape(entries,1,[])]; updateEnabled(); publish();
+    end
+    function readEntry(entry)
+        if isempty(entry.Pixels), [pixels,meta]=fl_photo_load(entry.Path);
+        else, pixels=entry.Pixels; meta=entry.Meta; end
+        loadFile(entry.Path,pixels,meta);
+    end
+    function moveQueue(offset)
+        if ST.Busy || ST.CropActive, return; end
+        target=queueIndex+offset;
+        if target<1 || target>numel(queue) || target==queueIndex, return; end
+        current=queue{queueIndex};
+        current.Saved=struct('History',{history},'Index',historyIndex,'Pending',ST.AutoPending, ...
+            'Page',activePage,'View',ST.ViewMode,'Split',ST.Split);
+        queue{queueIndex}=current;
+        recipe=ST.AutoPending;
+        if isempty(recipe) && ~isempty(ST.Creative.AutoSteps), recipe=ST.Creative.AutoSteps{end}; end
+        entry=queue{target}; readEntry(entry); queueIndex=target;
+        if ~isempty(entry.Saved)
+            saved=entry.Saved; item=saved.History{saved.Index};
+            applyState(item.Spec,item.Geometry,'恢复此照片编辑',false,item.Creative);
+            history=saved.History; historyIndex=saved.Index; selectToolTab(saved.Page);
+            setSplit(saved.Split); setView(saved.View);
+            if strcmp(saved.Page,'PhotoTabLooks'), refreshLooks(); end
+            if ~isempty(saved.Pending), restorePending(saved.Pending); end
+        elseif ~isempty(recipe) && ~strcmp(recipe.Goal,'look')
+            previewAuto(recipe.Goal,recipe.Strength);
+        else
+            openLooks();
+            if isempty(recipe), recommendLook();
+            else
+                strength=recipe.Strength; ev=recipe.EV;
+                if isfield(recipe,'MeterStrength'), strength=strength+advice.Strength-recipe.MeterStrength; end
+                if isfield(recipe,'MeterEV'), ev=ev+advice.EV-recipe.MeterEV; end
+                previewLook(recipe.Preset,max(0,min(100,strength)),max(-1,min(1,ev)));
+            end
+        end
+        updateEnabled(); publish();
+    end
+    function output=currentOutput()
+        requirePhoto();
+        if ST.CropActive, error('FL_photo:cropActive','请先应用或取消裁剪。'); end
+        ensureAutoFull(); output=ST.FullResult;
+        if ~isempty(ST.AutoPending), output=autoFull; end
+    end
+    function copyClipboard()
+        fl_photo_clipboard('copy',currentOutput()); status.Text='已将当前全尺寸效果复制到系统剪贴板。';
+    end
+    function pasteClipboard()
+        [pixels,paths]=fl_photo_clipboard('paste');
+        if isempty(paths), pastePixels(pixels); return; end
+        if isempty(queue), openQueue(paths); return; end
+        oldCount=numel(queue); appendPaths(paths); moveQueue(oldCount+1-queueIndex);
+    end
+    function pastePixels(pixels)
+        validateattributes(pixels,{'numeric'},{'nonempty','real','finite','>=',0,'<=',1});
+        assert(size(pixels,3)==3,'请粘贴 RGB 照片。'); pixels=single(pixels);
+        name=['剪贴板-' char(datetime('now','Format','HHmmssSSS')) '.png'];
+        meta=struct('Source',name,'Width',size(pixels,2),'Height',size(pixels,1),'SourceClass','uint8', ...
+            'Orientation',1,'OrientationApplied',false,'HadAlpha',false,'BitDepth',24, ...
+            'ColorSpace','sRGB','ProfileNote','系统剪贴板 RGB');
+        entry=makeEntry(name,pixels,meta);
+        if isempty(queue)
+            readEntry(entry); queue={entry}; queueIndex=1; openLooks(); recommendLook();
+        else
+            queue{end+1}=entry; moveQueue(numel(queue)-queueIndex);
+        end
+        updateEnabled(); publish();
+    end
+    function candidate=jpegPreview(maxBytes,allowResize)
+        candidate=fl_jpeg_budget(currentOutput(),maxBytes,allowResize);
+    end
+    function win=openJPEG()
+        win=FL_jpeg_dialog(currentOutput(),ST.Source,fig.Visible);
+    end
+    function ensureAutoFull()
+        ensureFull();
+        if ~isempty(ST.AutoPending) && isempty(autoFull)
+            step=ST.AutoPending;
+            if strcmp(step.Goal,'look'), autoFull=fl_looks('apply',ST.FullResult,step.Preset,step.Strength,step.EV);
+            else, autoFull=fl_auto_adjust(ST.FullResult,step.Goal,step.Strength); end
+            autoSmall=fl_photo_resize(autoFull,1200);
+        end
+    end
+    function applyAuto()
+        if isempty(ST.AutoPending)||ST.Busy||ST.CropActive, return; end
+        beginBusy('正在应用自动调节…'); done=onCleanup(@finishBusy); %#ok<NASGU>
+        ensureAutoFull();
+        if isequal(autoFull,ST.FullResult)
+            clearAuto(); render(); updateEnabled(); status.Text='当前效果与原图一致。'; return
+        end
+        if strcmp(ST.AutoPending.Goal,'look')
+            names=fl_looks('names'); name=['照片风格 · ' names{ST.AutoPending.Preset}];
+        else
+            name=['自动调节 · ' autoGoal.Items{strcmp(autoGoal.ItemsData,autoGoal.Value)}];
+        end
+        ST.Creative.AutoSteps{end+1}=ST.AutoPending;
+        ST.FullResult=autoFull; ST.PreviewResult=autoSmall; clearAuto();
+        recordSnapshot(name); render();
+        if strcmp(activePage,'PhotoTabLooks'), refreshLooks(); end
+        status.Text=[name ' · 已应用'];
     end
     function creativeChange(key,value)
         next=ST.Creative; next.(key)=value; setCreative(next);
@@ -1064,8 +1466,21 @@ end
         ST.CropRect=r; refreshCropOverlay(); publish();
     end
     function keyPress(e)
+        focused=fig.CurrentObject;
+        if ~isempty(focused) && isprop(focused,'Tag') && any(strcmp(focused.Tag,{'PhotoChatPrompt','PhotoChatTranscript'}))
+            if strcmp(focused.Tag,'PhotoChatPrompt') && any(strcmp(e.Key,{'return','enter'})) && ...
+                    any(ismember(e.Modifier,{'control','command'})) && strcmp(chatPane.Visible,'on')
+                chatUI.Send();
+            end
+            return;
+        end
         if strcmp(e.Key,'s') && any(ismember(e.Modifier,{'control','command'}))
             uiRun(@saveFromButton); return
+        end
+        modKey=any(ismember(e.Modifier,{'control','command'}));
+        if ~ST.Busy && modKey && strcmp(e.Key,'v') && (workspaceTabs.SelectedTab==homePage || workspaceTabs.SelectedTab==photoPage)
+            if ~ST.CropActive && ~textFocused(), pasteClipboard(); end
+            return
         end
         if ST.Busy||workspaceTabs.SelectedTab~=photoPage, return; end
         if strcmp(e.Key,'escape')&&~strcmp(ST.Tool,'none'), setTool('none'); return; end
@@ -1076,14 +1491,19 @@ end
         if any(strcmp(e.Modifier,'control'))||any(strcmp(e.Modifier,'command'))
             if strcmp(e.Key,'z')&&any(strcmp(e.Modifier,'shift')), redo();
             elseif strcmp(e.Key,'z'), undo();
-            elseif strcmp(e.Key,'y'), redo(); end
+            elseif strcmp(e.Key,'y'), redo();
+            elseif strcmp(e.Key,'c') && ~textFocused() && ~isempty(ST.Original), copyClipboard(); end
         end
+    end
+    function tf=textFocused()
+        h=fig.CurrentObject;
+        tf=isa(h,'matlab.ui.control.NumericEditField') || isa(h,'matlab.ui.control.EditField') || isa(h,'matlab.ui.control.TextArea');
     end
     function setZoom(mode)
         mode=char(mode); if ~any(strcmp(mode,{'fit','100'})), error('FL_photo:zoom','未知缩放模式。'); end
         if isempty(ST.Original)||ST.CropActive||strcmp(ST.ViewMode,'spectrum'), return; end
         beginBusy('正在切换查看模式…'); done=onCleanup(@finishBusy); %#ok<NASGU>
-        if strcmp(mode,'100'), ensureFull(); end
+        if strcmp(mode,'100'), ensureAutoFull(); end
         ST.Zoom=mode; zoomDrop.Value=mode; render();
         if strcmp(mode,'100')
             status.Text='100% 原图像素 · 拖动照片、滚轮或方向按钮可查看其他区域';
@@ -1096,7 +1516,7 @@ end
         if ST.Busy||ST.CropActive, return; end
         if any(strcmp(mode,{'removed','enhanced'}))&&~isempty(ST.Original)
             beginBusy('正在准备细节检查…'); done=onCleanup(@finishBusy); %#ok<NASGU>
-            ensureFull(); ST.Zoom='100'; zoomDrop.Value='100'; ST.Tool='none'; ST.ShowMask=false;
+            ensureAutoFull(); ST.Zoom='100'; zoomDrop.Value='100'; ST.Tool='none'; ST.ShowMask=false;
         end
         if ~editorReady, enterEditor(); end
         if strcmp(mode,'spectrum'), ST.Zoom='fit'; zoomDrop.Value='fit'; end
@@ -1121,6 +1541,10 @@ end
             prepareBrushPhoto(); status.Text='照片预览已更新';
         end
         if strcmp(ST.Zoom,'100'), A=ST.Working; B=ST.FullResult; else, A=ST.Preview; B=ST.PreviewResult; end
+        if ~isempty(ST.AutoPending) && ~ST.CropActive
+            if strcmp(ST.Zoom,'100'), A=ST.FullResult; B=autoFull;
+            else, A=ST.PreviewResult; B=autoSmall; end
+        end
         if spectrumView
             if isempty(ST.Spectrum), [ST.Spectrum,spectrumBase]=fl_frequency_brush_view(ST.Working,ST.Creative,spectrumBase); end
             img.CData=ST.Spectrum; img.XData=[1 size(ST.Spectrum,2)]; img.YData=[1 size(ST.Spectrum,1)]; img.Visible='on';
@@ -1166,10 +1590,8 @@ end
             chrome.Body.RowHeight={'3x','2x'};
             chrome.Side.Layout.Row=2; chrome.Side.Layout.Column=1; chrome.Body.ColumnWidth={'1x'};
             chrome.View.Layout.Row=1; chrome.View.Layout.Column=1;
-            layout.RowHeight={86,'1x',22}; chrome.Head.RowHeight={44,38};
-            chrome.Aux.Layout.Row=2; chrome.Aux.Layout.Column=[1 2];
-            exportBtn.Layout.Row=1; exportBtn.Layout.Column=2;
-            chrome.Head.ColumnWidth={'1x',96};
+            layout.RowHeight={40,'1x',22}; chrome.Head.RowHeight={'1x'};
+            chrome.Head.ColumnWidth={'1x',42,96};
             chrome.Side.RowHeight={0,30,'1x',0}; chrome.Side.RowSpacing=2;
         else
             chrome.Side.Layout.Row=1; chrome.Side.Layout.Column=2;
@@ -1178,9 +1600,9 @@ end
             chrome.Aux.Layout.Column=2; chrome.Aux.Layout.Row=1;
             exportBtn.Layout.Column=3; exportBtn.Layout.Row=1; chrome.Head.RowHeight={'1x'};
             if strcmp(band,'wide')
-                chrome.Body.ColumnWidth={'1x',326}; chrome.Head.ColumnWidth={'1x',416,112};
+                chrome.Body.ColumnWidth={'1x',326}; chrome.Head.ColumnWidth={'1x',54,112};
             else
-                chrome.Body.ColumnWidth={'1x',274}; chrome.Head.ColumnWidth={'1x',370,96};
+                chrome.Body.ColumnWidth={'1x',274}; chrome.Head.ColumnWidth={'1x',42,96};
             end
         end
         if strcmp(band,'wide')
@@ -1250,19 +1672,32 @@ end
         if isempty(ST.Original), error('FL_photo:empty','请先打开照片。'); end
         if ST.CropActive, error('FL_photo:cropActive','请先应用或取消裁剪再导出。'); end
         beginBusy('正在准备完整分辨率导出…'); done=onCleanup(@finishBusy); %#ok<NASGU>
-        ensureFull(); fl_photo_save(path,ST.FullResult,ST.OutputMeta,'Quality',95,'BitDepth',8);
+        ensureAutoFull(); output=ST.FullResult;
+        if ~isempty(ST.AutoPending), output=autoFull; end
+        fl_photo_save(path,output,ST.OutputMeta,'Quality',95,'BitDepth',8);
         status.Text=sprintf('已导出 %d × %d 像素：%s',ST.OutputMeta.Width,ST.OutputMeta.Height,path);
     end
     function openDialog()
-        [name,folder]=uigetfile({'*.jpg;*.jpeg;*.png;*.tif;*.tiff;*.bmp','照片文件'},'打开照片');
+        openPhotoDialog(false);
+    end
+    function openPhotoDialog(append)
+        [name,folder]=uigetfile({'*.jpg;*.jpeg;*.png;*.tif;*.tiff;*.bmp','照片文件'},'打开照片（可多选）','MultiSelect','on');
         if isequal(name,0), return; end
-        loadFile(fullfile(folder,name));
+        paths=fullfile(folder,cellstr(name));
+        if append, appendPaths(paths);
+        elseif numel(paths)==1 && ~strcmp(activePage,'PhotoTabLooks'), openSingle(paths{1});
+        else, openQueue(paths); end
     end
     function exportDialog()
         [~,name]=fileparts(ST.Source);
-        [file,folder]=uiputfile({'*.png','PNG 无损照片';'*.jpg','JPEG 照片';'*.tif','TIFF 照片'}, ...
+        [file,folder,choice]=uiputfile({'*.png','PNG 无损照片';'*.jpg','JPEG 照片';'*.tif','TIFF 照片'; ...
+            '*.jpg;*.jpeg','JPEG 按文件大小导出（含预览）'}, ...
             '另存为新照片',fullfile(fileparts(ST.Source),[name '_edited.png']));
         if isequal(file,0), return; end
+        if choice==4
+            FL_jpeg_dialog(currentOutput(),ST.Source,fig.Visible,fullfile(folder,file));
+            return
+        end
         exportTo(fullfile(folder,file));
     end
     function savePreset(path)
@@ -1342,6 +1777,23 @@ end
             if ~isequal(h,activeSlider) && ~isequal(h,activeField) && isprop(h,'Enable'), h.Enable=onoff(editing); end
         end
         toolDrop.Enable=onoff(editing);
+        chatButton.Enable=onoff(editing&&hasPhoto);
+        if ~isempty(autoApply)
+            autoApply.Enable=onoff(editing&&hasPhoto&&~isempty(ST.AutoPending)&&~strcmp(ST.AutoPending.Goal,'look'));
+            autoGoal.Enable=onoff(editing&&hasPhoto);
+            if ~isequal(autoStrength,activeSlider)
+                autoNumber.Enable=autoGoal.Enable; autoStrength.Enable=autoGoal.Enable;
+            end
+            if editing&&~isempty(ST.AutoPending), undoBtn.Enable='on'; end
+        end
+        if ~isempty(lookUI)
+            lookUI.Back.Enable=onoff(editing && queueIndex>1);
+            lookUI.Next.Enable=onoff(editing && queueIndex<numel(queue));
+            lookUI.Add.Enable=onoff(editing); lookUI.Paste.Enable=onoff(editing);
+            lookUI.Queue.Text=sprintf('照片 %d / %d',queueIndex,numel(queue));
+            for h=[lookUI.Copy lookUI.Recommend lookUI.Chat], h.Enable=onoff(editing&&hasPhoto); end
+            lookUI.Apply.Enable=onoff(editing && ~isempty(ST.AutoPending) && strcmp(ST.AutoPending.Goal,'look'));
+        end
         keys=fieldnames(creativeUI.Controls);
         for j=1:numel(keys)
             h=creativeUI.Controls.(keys{j}); if isequal(h,activeSlider), continue; end
@@ -1402,6 +1854,7 @@ end
     end
     function publish()
         updateBrushUI();
+        ST.QueueIndex=queueIndex; ST.QueueCount=numel(queue); ST.LookAdvice=advice;
         ST.HistoryIndex=historyIndex; ST.HistoryLabels=cellfun(@(s)s.Label,history,'UniformOutput',false);
         ST.CanUndo=historyIndex>1; ST.CanRedo=historyIndex<numel(history);
         if ~isempty(noiseLabel)&&isfield(ST.Info,'Noise')

@@ -53,6 +53,8 @@ venv/
 /图片处理器v4.0/build/
 /图片处理器v4.1/build/
 /图片处理器v4.1/dist/
+/图片处理器v4.1/assets/course-original.mat
+/图片处理器v4.1/assets/course-original-reference.tsv
 /图片处理器v*/临时保存/
 /图片处理器v*/参数预设/
 

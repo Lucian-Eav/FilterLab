@@ -77,8 +77,13 @@ Result dehaze(const Request& r,const Image& original){
     out.readout = L"大气光 RGB　" + num(air[0]) + L", " + num(air[1]) + L", " + num(air[2]);
     return out;
 }
-Result moire(const Request& r,const Image& im,std::vector<Metric>* metrics=nullptr){
+Result moire(const Request& r,const Image& im,std::vector<Metric>* metrics=nullptr,bool automatic=false){
     const int w=std::min(im.w,512),h=std::min(im.h,512);
+    auto noPeak = [&]() -> Result {
+        const wchar_t* msg = L"未检测到明确的周期条纹，已保留原图。";
+        return {im, msg, {}, msg};
+    };
+    if(automatic && std::min(w,h)<24) return noPeak();
     Grid power(size_t(w)*h);
     for(int c=0;c<3;++c){
         const auto f=windowed(im,w,h,c);
@@ -101,6 +106,19 @@ Result moire(const Request& r,const Image& im,std::vector<Metric>* metrics=nullp
         fx=rad*std::cos(angle);fy=rad*std::sin(angle);
     }
     double bw=option(r,L"bandwidth",.018,.008,.08),strength=option(r,L"strength",1,0,1);
+    if(automatic){
+        // Compare the candidate to the total AC energy and reject broad, non-periodic edges.
+        const double total=std::accumulate(power.begin(),power.end(),0.);
+        const double fraction=maxPower/std::max(1.,total);
+        const auto idx=at(kx,ky,w);
+        const double binDistance=std::hypot(signedBin(kx,w),signedBin(ky,h));
+        for(int dy=-1;dy<=1;++dy) for(int dx=-1;dx<=1;++dx)
+            if(power[at(wrap(kx+dx,w),wrap(ky+dy,h),w)]>power[idx]) return noPeak();
+        const double amplitude=8.*std::sqrt(std::max(0.,maxPower)/3.)/(double(w)*h);
+        if(binDistance<4 || fraction<.016 || amplitude<2.5) return noPeak();
+        bw=std::clamp(1.6/std::min(w,h),.008,.022);
+        strength=std::clamp(fraction*8.,.35,.94);
+    }
     constexpr int n=256; Field response(n*n);
     for(int y=0;y<n;++y)for(int x=0;x<n;++x){
         double u=double(signedBin(x,n))/n,v=double(signedBin(y,n))/n;
@@ -112,6 +130,11 @@ Result moire(const Request& r,const Image& im,std::vector<Metric>* metrics=nullp
     }
     response[0]=1; Result out;
     out.image=filterTiles(im,response,n,std::min(72,int(std::ceil(.55/bw))));
+    if(automatic){
+        out.note=L"检测到约每 "+num(1./std::hypot(fx,fy),3)+L" 像素重复的纹理，已按峰值调整陷波强度。";
+        out.readout=out.note+L" 请对照原图检查规则花纹。";
+        return out;
+    }
     Grid logPower(power.size());
     std::transform(power.begin(),power.end(),logPower.begin(),[](double p){return std::log1p(p);});
     out.extras.emplace_back(L"power_spectrum",centered(logPower,w,h,0,*std::max_element(logPower.begin(),logPower.end())));

@@ -1,82 +1,42 @@
 function [root,openButton] = FL_landing(parent,openPhoto,enterEditor,openTask)
-%FL_LANDING Task-based starting page with direct access to the full catalog.
-t = fl_photo_theme();
-font = 'Microsoft YaHei UI';
-[groups,tasks] = fl_task_catalog();
-root = uipanel(parent,'BorderType','none','BackgroundColor',t.Paper,'Tag','PhotoStart');
-root.Layout.Row = [1 2]; root.Layout.Column = 1; root.AutoResizeChildren='off';
-page = uigridlayout(root,[4 1],'RowHeight',{204,30,36,'1x'}, ...
-    'Padding',[20 12 20 8],'RowSpacing',10,'BackgroundColor',t.Paper);
-hero = uigridlayout(page,[1 2],'ColumnWidth',{'1x','1.06x'}, ...
-    'Padding',[0 0 0 0],'ColumnSpacing',0,'BackgroundColor',t.Panel);
-intro = uigridlayout(hero,[4 1],'RowHeight',{25,51,30,36}, ...
-    'Padding',[24 16 10 12],'RowSpacing',6,'BackgroundColor',t.Panel);
-caption=introLabel('FILTERLAB    /    3.4.1',1,15,t.AccentLight,'bold');
-caption.FontName='Segoe UI Semibold';
-heading=introLabel('图像工作室',2,37,t.Ink,'bold'); heading.Tag='PhotoStartTitle';
-hint=introLabel('打开照片开始编辑，或继续上次保存的工作。',3,14,t.Muted,'normal');
-hint.Tag='PhotoStartHint';
-buttons=uigridlayout(intro,[1 3],'ColumnWidth',{118,118,'1x'}, ...
-    'Padding',[0 0 0 0],'ColumnSpacing',8,'BackgroundColor',t.Panel);
-buttons.Layout.Row=4;
-openButton=uibutton(buttons,'Text','打开照片…','Tag','PhotoOpen','FontName',font, ...
-    'FontSize',14,'FontWeight','bold','FontColor',t.White,'BackgroundColor',t.Accent, ...
-    'ButtonPushedFcn',@(~,~)openPhoto());
-uibutton(buttons,'Text','继续草稿','Tag','HomeGoDrafts','FontName',font, ...
-    'FontSize',14,'FontColor',t.Ink,'BackgroundColor',t.Button, ...
-    'ButtonPushedFcn',@(~,~)openTask('Drafts'));
-paths=fl_app_paths();
-art=uiimage(hero,'ImageSource',fullfile(paths.Assets,'signal-atlas.png'),'ScaleMethod','fill', ...
-    'BackgroundColor',t.Paper,'Tooltip','波形曲面与离散采样点','Tag','HomeSignalArt');
-art.Layout.Column=2;
-label=uilabel(page,'Text','选择要做的事','FontName',font,'FontSize',21, ...
-    'FontWeight','bold','FontColor',t.Ink); label.Layout.Row=2;
-bar=uigridlayout(page,[1 5],'ColumnWidth',{130,130,130,130,'1x'}, ...
-    'Padding',[0 0 0 0],'ColumnSpacing',7,'BackgroundColor',t.Paper);
-bar.Layout.Row=3;
-picks=gobjects(1,numel(groups)); views=gobjects(1,numel(groups));
-stage=uigridlayout(page,[1 1],'Padding',[0 0 0 0],'BackgroundColor',t.Paper);
-stage.Layout.Row=4; selected=0; cardColumns=2;
+%FL_LANDING Start a photo or choose a tool from the task directory.
+t=fl_photo_theme(); font='Microsoft YaHei UI'; rowColor=[18 18 18]/255;
+[groups,tasks]=fl_task_catalog();
+root=uipanel(parent,'BorderType','none','BackgroundColor',t.Paper,'Tag','PhotoStart');
+root.Layout.Row=[1 2]; root.Layout.Column=1; root.AutoResizeChildren='off';
+page=grid(root,[3 1]); page.RowHeight={138,1,'1x'}; page.RowSpacing=14;
+intro=grid(page,[2 3]); intro.ColumnWidth={146,134,'1x'}; intro.RowHeight={'1x',42}; intro.ColumnSpacing=10;
+heading=caption(intro,'图像工作室',29); heading.FontWeight='bold'; heading.Tag='PhotoStartTitle';
+heading.Layout.Row=1; heading.Layout.Column=[1 2];
+openButton=action(intro,'打开照片…','PhotoOpen',openPhoto); openButton.Layout.Row=2; openButton.Layout.Column=1;
+openButton.BackgroundColor=t.Accent; openButton.FontWeight='bold';
+draft=action(intro,'继续草稿','HomeGoDrafts',@()openTask('Drafts')); draft.Layout.Row=2; draft.Layout.Column=2;
+paths=fl_app_paths(); art=uiimage(intro,'ImageSource',fullfile(paths.Assets,'signal-atlas.png'), ...
+    'ScaleMethod','fit','BackgroundColor',t.Paper,'Tag','HomeSignalArt'); art.Layout.Row=[1 2]; art.Layout.Column=3;
+uipanel(page,'BorderType','none','BackgroundColor',[.18 .18 .18]);
+directory=grid(page,[2 2]); directory.RowHeight={34,'1x'}; directory.ColumnWidth={162,'1x'}; directory.ColumnSpacing=32;
+navTitle=caption(directory,'工具分类',14); navTitle.Layout.Row=1; navTitle.Layout.Column=1;
+listTitle=caption(directory,groups(1).Name,20); listTitle.FontWeight='bold'; listTitle.Layout.Row=1; listTitle.Layout.Column=2;
+navigation=grid(directory,[4 1]); navigation.Layout.Row=2; navigation.Layout.Column=1;
+navigation.RowHeight={40,40,40,40}; navigation.RowSpacing=7;
+stage=grid(directory,[1 1]); stage.Layout.Row=2; stage.Layout.Column=2;
+views=gobjects(1,numel(groups)); picks=gobjects(1,numel(groups)); selected=0;
 for j=1:numel(groups)
-    group=groups(j);
-    picks(j)=uibutton(bar,'Text',group.Name,'Tag',['HomeGroup' group.Key],'FontName',font, ...
-        'FontSize',14,'FontColor',t.Muted,'BackgroundColor',t.Button, ...
-        'ButtonPushedFcn',@(~,~)selectGroup(group.Key));
-    picks(j).Layout.Column=j;
+    key=groups(j).Key; picks(j)=action(navigation,groups(j).Name,['HomeGroup' key],@()selectGroup(key));
+    picks(j).Layout.Row=j; picks(j).Layout.Column=1;
 end
-setappdata(root,'FitLanding',@fit);
+selectGroup(groups(1).Key); setappdata(root,'FitLanding',@fit);
 setappdata(root,'LandingActions',struct('SelectGroup',@selectGroup,'GetSelected',@getSelected));
-selectGroup('make'); fit();
-root.SizeChangedFcn=@(~,~)fit();
-    function buildGroup(idx)
-    group=groups(idx);
-    groupTasks=tasks(strcmp({tasks.Group},group.Key));
-    pane=uigridlayout(stage,[ceil(numel(groupTasks)/cardColumns) cardColumns],'Padding',[1 1 4 2], ...
-        'ColumnWidth',repmat({'1x'},1,cardColumns),'RowHeight',repmat({71},1,ceil(numel(groupTasks)/cardColumns)), ...
-        'ColumnSpacing',9,'RowSpacing',8,'Scrollable','on','BackgroundColor',t.Paper, ...
-        'Visible','off','Tag',['HomeTasks' group.Key]);
-    pane.Layout.Row=1; pane.Layout.Column=1; views(idx)=pane;
-    groupCards=gobjects(1,numel(groupTasks));
-    for k=1:numel(groupTasks)
-        item=groupTasks(k);
-        tile=uigridlayout(pane,[2 2],'RowHeight',{25,20},'ColumnWidth',{'1x',74}, ...
-            'Padding',[14 8 10 7],'RowSpacing',3,'ColumnSpacing',4,'BackgroundColor',t.Panel);
-        tile.Layout.Row=ceil(k/cardColumns); tile.Layout.Column=mod(k-1,cardColumns)+1; groupCards(k)=tile;
-        label=uilabel(tile,'Text',item.Name,'FontName',font,'FontSize',16,'FontWeight','bold','FontColor',t.Ink);
-        label.Layout.Row=1; label.Layout.Column=1;
-        label=uilabel(tile,'Text',item.Description,'FontName',font,'FontSize',12,'FontColor',t.Muted);
-        label.Layout.Row=2; label.Layout.Column=1; label.Tooltip=item.Description;
-        action=uibutton(tile,'Text','进入  ›','Tag',['HomeGo' item.Key], ...
-            'FontName',font,'FontSize',13,'FontColor',t.AccentLight,'BackgroundColor',t.Button, ...
-            'Tooltip',item.Name,'ButtonPushedFcn',@(~,~)runItem(item.Key));
-        action.Layout.Column=2; action.Layout.Row=[1 2];
-        if strcmp(item.Key,'Editor'), action.Tag='PhotoEnterEditor'; end
+fit(); root.SizeChangedFcn=@(~,~)fit();
+    function g=grid(p,dims)
+        g=uigridlayout(p,dims,'Padding',[0 0 0 0],'ColumnSpacing',0,'RowSpacing',0,'BackgroundColor',t.Paper);
     end
-    setappdata(pane,'TaskCards',groupCards);
+    function h=caption(p,s,sz)
+        h=uilabel(p,'Text',s,'FontName',font,'FontSize',sz,'FontColor',t.Ink);
     end
-    function label=introLabel(text,row,sz,col,bold)
-        label=uilabel(intro,'Text',text,'FontName',font,'FontSize',sz,'FontColor',col,'FontWeight',bold);
-        label.Layout.Row=row; label.Layout.Column=1;
+    function h=action(p,s,tag,cb)
+        h=uibutton(p,'Text',s,'FontName',font,'FontSize',14,'FontColor',t.White,'BackgroundColor',t.Button, ...
+            'Tag',tag,'ButtonPushedFcn',@(~,~)cb());
     end
     function runItem(key)
         if strcmp(key,'Editor'), enterEditor(); else, openTask(key); end
@@ -85,46 +45,38 @@ root.SizeChangedFcn=@(~,~)fit();
         key=groups(selected).Key;
     end
     function selectGroup(key)
-        idx=find(strcmp({groups.Key},key),1); if isempty(idx), error('FilterLab:HomeGroup','未知任务类别：%s',key); end
-        if idx==selected, return; end
-        if ~isgraphics(views(idx)), buildGroup(idx); end
-        if selected>0
-            views(selected).Visible='off'; picks(selected).BackgroundColor=t.Button;
-            picks(selected).FontColor=t.Muted; picks(selected).FontWeight='normal';
+        idx=find(strcmp({groups.Key},key),1); assert(~isempty(idx),'未知任务分类');
+        if selected==idx, return; end
+        if ~isgraphics(views(idx))
+            items=tasks(strcmp({tasks.Group},key)); pane=grid(stage,[numel(items) 1]); pane.Layout.Row=1; pane.Layout.Column=1;
+            pane.Scrollable='on'; pane.RowSpacing=4; pane.RowHeight=repmat({48},1,numel(items)); pane.Tag=['HomeTasks' key];
+            for m=1:numel(items)
+                item=items(m); tag=['HomeGo' item.Key]; if strcmp(item.Key,'Editor'), tag='PhotoEnterEditor'; end
+                b=action(pane,['   ' item.Name],tag,@()runItem(item.Key)); b.Layout.Row=m;
+                b.HorizontalAlignment='left'; b.FontSize=16; b.BackgroundColor=rowColor; b.Tooltip=item.Description;
+            end
+            views(idx)=pane;
         end
-        selected=idx; views(idx).Visible='on'; picks(idx).BackgroundColor=t.Accent;
-        picks(idx).FontColor=t.White; picks(idx).FontWeight='bold';
+        if selected>0, views(selected).Visible='off'; picks(selected).BackgroundColor=rowColor; picks(selected).FontWeight='normal'; end
+        if selected==0, for k=1:numel(picks), picks(k).BackgroundColor=rowColor; end, end
+        selected=idx; views(idx).Visible='on'; picks(idx).BackgroundColor=t.Accent; picks(idx).FontWeight='bold'; listTitle.Text=groups(idx).Name;
     end
     function fit()
-        width=root.Position(3); height=root.Position(4);
-        if width<820, cols=1; else, cols=2; end
-        if cols~=cardColumns
-            for n=1:numel(views)
-                if ~isgraphics(views(n)), continue; end
-                cards=getappdata(views(n),'TaskCards');
-                for m=1:numel(cards)
-                    cards(m).Layout.Column=mod(m-1,cols)+1; cards(m).Layout.Row=ceil(m/cols);
-                end
-                views(n).ColumnWidth=repmat({'1x'},1,cols);
-                views(n).RowHeight=repmat({71},1,ceil(numel(cards)/cols));
-            end
-            cardColumns=cols;
-        end
-        if width<650
-            art.Visible='off'; hero.ColumnWidth={'1x',0};
-            bar.ColumnWidth={'1x','1x','1x','1x',0}; page.Padding=[8 6 8 4];
+        width=root.Position(3); height=root.Position(4); slim=width<720;
+        gutter=max(16,round((width-1100)/2)); page.Padding=[gutter 12 gutter 12];
+        if slim
+            art.Visible='off'; directory.ColumnWidth={'1x'}; directory.RowHeight={36,34,'1x'};
+            navTitle.Visible='off'; navigation.Layout.Row=1; navigation.Layout.Column=1;
+            listTitle.Layout.Row=2; listTitle.Layout.Column=1; stage.Layout.Row=3; stage.Layout.Column=1;
+            navigation.ColumnWidth=repmat({'1x'},1,4); navigation.ColumnSpacing=4; navigation.RowHeight={'1x'};
+            for k=1:4, picks(k).Layout.Row=1; picks(k).Layout.Column=k; end
         else
-            art.Visible='on'; hero.ColumnWidth={'1x','1.06x'};
-            bar.ColumnWidth={130,130,130,130,'1x'}; page.Padding=[20 12 20 8];
+            art.Visible='on'; directory.ColumnWidth={162,'1x'}; directory.RowHeight={34,'1x'};
+            navTitle.Visible='on'; navigation.Layout.Row=2; navigation.Layout.Column=1;
+            listTitle.Layout.Row=1; listTitle.Layout.Column=2; stage.Layout.Row=2; stage.Layout.Column=2;
+            navigation.RowHeight={40,40,40,40}; navigation.ColumnWidth={'1x'};
+            for k=1:4, picks(k).Layout.Column=1; picks(k).Layout.Row=k; end
         end
-        if height<570
-            page.RowHeight={135,25,32,'1x'}; page.RowSpacing=6;
-            intro.Padding=[14 5 8 5]; intro.RowHeight={18,34,22,30}; intro.RowSpacing=3;
-            heading.FontSize=26; caption.FontSize=12;
-        else
-            page.RowHeight={204,30,36,'1x'}; page.RowSpacing=10;
-            intro.Padding=[24 16 10 12]; intro.RowHeight={25,51,30,36}; intro.RowSpacing=6;
-            heading.FontSize=37; caption.FontSize=15;
-        end
+        if slim || height<600, page.RowHeight={96,1,'1x'}; else, page.RowHeight={138,1,'1x'}; end
     end
 end

@@ -3,6 +3,7 @@
 #endif
 #include "engine.hpp"
 #include "editor_fft.hpp"
+#include "editor_photo.hpp"
 #include <windows.h>
 #include <array>
 #include <climits>
@@ -35,6 +36,7 @@ void writeText(const std::filesystem::path& file,const std::wstring& text) {
 }
 #include "extended_image.hpp"
 #include "extended_repairs.hpp"
+#include "auto_adjust.inc"
 #include "extended_photography.hpp"
 #include "extended_phase.hpp"
 #include "extended_reference.hpp"
@@ -207,6 +209,9 @@ Result report(const Request& r){
     }
     return report;
 }
+}
+Result autoAdjust(const Request& request, const Image& input) {
+    return automaticPreview(request, input);
 }
 std::vector<Tool> extendedTools(){
     const std::wstring g=L"扩展图像处理功能",s=L"频谱教程";

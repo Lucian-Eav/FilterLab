@@ -24,7 +24,11 @@ function artifacts = build_v34(mode)
     addpath(appDir,fullfile(appDir,'core'),'-begin');
     entry = 'FilterLabApp.m';
     required = [string(entry),"FL_landing.m","FL_photo.m","FL_spatial_gui.m","core/fl_spatial_filter.m","core/fl_photo_theme.m","core/fl_app_paths.m","core/fl_style_dark.m","FL_extended_gui.m","FL_dehaze_gui.m","core/fl_dehaze.m","FL_sampling_gui.m","FL_beads_gui.m","FL_scan_gui.m","FL_thumbs_gui.m","core/fl_card_pdf.m","assets/scan-demo.jpg","assets/signal-atlas.png","core/fl_task_catalog.m","core/fl_draft_store.m", ...
-        "samples/plus.mat","assets/welcome-mountain.jpg"];
+        "samples/plus.mat","assets/welcome-mountain.jpg","FL_photo_chat_panel.m","core/fl_photo_chat_job.m", ...
+        "assets/looks/presets.tsv","assets/looks/subjects.tsv","assets/looks/subject-terms.tsv", ...
+        "assets/chat/analyze-photo.ps1","assets/chat/model-request.ps1", ...
+        "assets/chat/chat.ps1","assets/chat/Ensure-LocalVision.ps1","assets/chat/setup.ps1", ...
+        "assets/chat/安装本地看图模型.cmd","assets/chat/photo-chat.txt"];
     validationTools = ["runtime_check.ps1","用户验收.cmd"];
     requireFiles([required,fullfile(deployDir,validationTools)]);
 
@@ -32,7 +36,8 @@ function artifacts = build_v34(mode)
     modules = dir('*.m');
     modules = string({modules.name});
     modules(modules == entry | endsWith(modules,"_selftest.m")) = [];
-    inputs = [modules,"core","samples","assets/scan-demo.jpg","assets/signal-atlas.png","assets/welcome-mountain.jpg"];
+    inputs = [modules,"core","samples","assets/scan-demo.jpg","assets/signal-atlas.png","assets/welcome-mountain.jpg", ...
+        "assets/looks","assets/vision","assets/chat"];
     if isfolder('apps')
         addpath(genpath(fullfile(appDir,'apps')),'-begin');
         inputs(end+1) = "apps";

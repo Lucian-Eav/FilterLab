@@ -12,7 +12,7 @@
 | `v3.4.1` | Windows 在线安装器及仅应用包 | `FilterLab-3.4.1-MATLAB-Source.zip` |
 | `v4.0` | Windows 程序及含学术用途生成代码的 C++ 源码 | [`FilterLab-4.0-Migration.md`](FilterLab-4.0-Migration.md) |
 
-四个源码包通过 Git 直接读取下表提交的 blob。收录范围是 `app` 及 `app/core` 中的 MATLAB 源码、对应版本 `app/assets` 的项目图像、`app/samples/plus.mat` 以及界面引用的 `app/docs/调参指南.md`。作者已确认课程数据及照片的权属，并授权以上原创文件按 MIT 分发。每包附项目许可证、中文启动说明和逐文件 SHA-256。四个 ZIP 与迁移说明的整文件摘要见[替代附件校验清单](history-replacements.sha256)。
+四个历史源码包通过 Git 直接读取下表提交的 blob。收录范围是 `app` 及 `app/core` 中的 MATLAB 源码、对应版本 `app/assets` 的项目图像、`app/samples/plus.mat` 以及界面引用的 `app/docs/调参指南.md`。其中原课程 MAT 由教师提供，不适用项目的 MIT 授权；v4.2 已改用项目自行生成的样本。每个历史包附项目许可证、中文启动说明和逐文件 SHA-256。四个 ZIP 与迁移说明的整文件摘要见[替代附件校验清单](history-replacements.sha256)。
 
 | 版本 | 提交 | MATLAB 文件数 | 图像数 | ZIP 字节数 |
 | --- | --- | ---: | ---: | ---: |

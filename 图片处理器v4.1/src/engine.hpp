@@ -42,6 +42,7 @@ inline double value(const Request &r, const std::wstring &key, double fallback) 
 std::vector<Tool> editorTools(), samplingTools(), extendedTools(), courseTools();
 Result runEditor(const Request &), runSampling(const Request &), runExtended(const Request &),
     runCourse(const Request &);
+Result autoAdjust(const Request &, const Image &);
 void savePng(const Image &, const std::filesystem::path &);
 void savePhoto(const Image &, const std::filesystem::path &);
 Image loadImage(const std::filesystem::path &);

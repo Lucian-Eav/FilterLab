@@ -1,6 +1,7 @@
 function C=fl_creative_spec(value)
 %FL_CREATIVE_SPEC Validated creative settings, normalized vector brush strokes.
 C=struct('FrequencyEnable',false,'FrequencyStrokes',{{}},'FrequencyKeepDC',true, ...
+    'AutoSteps',{{}}, ...
     'TiltEnable',false,'TiltCenter',[.5 .5],'TiltAngle',0,'TiltWidth',.22,'TiltFeather',.18,'TiltBlur',14, ...
     'MotionEnable',false,'MotionType','directional','MotionLength',24,'MotionAngle',0, ...
     'MotionCenter',[.5 .5],'MotionZoom',.12,'MotionSpin',12,'MotionAmount',1, ...
@@ -34,6 +35,17 @@ end
 C.MotionType=validatestring(C.MotionType,{'directional','zoom','spin'});
 C.ClassicType=validatestring(C.ClassicType,{'off','butter10','fir4','fir12'});
 C.MaskTarget=validatestring(C.MaskTarget,{'creative','all'});
+if ~iscell(C.AutoSteps), error('fl_creative_spec:auto','自动调节步骤必须为元胞数组。'); end
+for k=1:numel(C.AutoSteps)
+    step=C.AutoSteps{k};
+    step.Goal=validatestring(step.Goal,{'natural','shadows','paper','stripes','freqsoft','freqdetail','look'});
+    if strcmp(step.Goal,'look')
+        validateattributes(step.Preset,{'numeric'},{'scalar','integer','>=',1,'<=',numel(fl_looks('names'))});
+        validateattributes(step.EV,{'numeric'},{'scalar','finite','>=',-1,'<=',1});
+    end
+    validateattributes(step.Strength,{'numeric'},{'scalar','real','finite','>=',0,'<=',100});
+    C.AutoSteps{k}=step;
+end
 for field={'MaskStrokes','FrequencyStrokes'}
     strokes=C.(field{1});
     if ~iscell(strokes)||numel(strokes)>1000, error('fl_creative_spec:strokes','笔触必须为至多 1000 项的元胞数组。'); end

@@ -1,0 +1,4 @@
+c2c09d686573e5ce2f0437a1a6ca2874a1563db3c6f8479541f672a16b700508  FilterLab-4.2-Cpp-Source.zip
+7c6568dab508dcefe46418edcbf727260498ccb46f32fdbf2a958c1ab867bd32  FilterLab-4.2-Examples.zip
+5adb8f9930b83ea3cd913dfd96282600288204cef3f738c814ab7f43e5cf9d6e  FilterLab-4.2-MATLAB-Source.zip
+d4feb42984c6feee0263a8e01d6baab1e3e52c0097299e1d8223ebf27da71309  FilterLab-4.2-Windows-x64.zip

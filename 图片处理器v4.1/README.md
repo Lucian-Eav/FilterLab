@@ -1,8 +1,8 @@
-# FilterLab 4.1
+# FilterLab 4.2
 
 一套 Windows 图像工作室。你可以在频谱上点掉照片中的周期条纹，制作可打印的拼豆图纸，或者在同一张图上比较不同滤波器的结果。
 
-**[下载 Windows x64 便携版](https://github.com/Lucian-Eav/FilterLab/releases/download/v4.1/FilterLab-4.1-Windows-x64.zip)** · [两组可复现示例](examples/README.md) · [中文操作说明](使用说明.md)
+**[下载 Windows x64 便携版](https://github.com/Lucian-Eav/FilterLab/releases/download/v4.2/FilterLab-4.2-Windows-x64.zip)** · [两组可复现示例](examples/README.md) · [中文操作说明](使用说明.md)
 
 解压便携包，保留 `assets` 与 `FilterLab.exe` 在同一目录，双击程序即可运行。用 `Ctrl+S` 存草稿。v4.0 的 `.fl40` 草稿可直接打开。
 

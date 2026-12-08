@@ -1,5 +1,9 @@
 #include "engine.hpp"
+#include "share_io.hpp"
+#include <cmath>
 #include <cwctype>
+#include <fstream>
+#include <shellapi.h>
 #include <stdexcept>
 #include <wincodec.h>
 #include <windows.h>
@@ -36,13 +40,8 @@ std::filesystem::path exeFolder() {
     p.resize(n);
     return std::filesystem::path(p).parent_path();
 }
-Image loadImage(const std::filesystem::path &path) {
-    auto f = factory();
-    ComPtr<IWICBitmapDecoder> dec;
+static Image readFrame(IWICImagingFactory *f, IWICBitmapDecoder *dec) {
     ComPtr<IWICBitmapFrameDecode> frame;
-    check(
-        f->CreateDecoderFromFilename(path.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &dec),
-        "照片无法读取或格式不受支持");
     check(dec->GetFrame(0, &frame), "照片没有可读取的图像");
     UINT w, h;
     check(frame->GetSize(&w, &h), "无效尺寸");
@@ -107,16 +106,20 @@ Image loadImage(const std::filesystem::path &path) {
         }
     return out;
 }
-static void encode(const Image &im, const std::filesystem::path &p, REFGUID kind) {
+Image loadImage(const std::filesystem::path &path) {
+    auto f = factory();
+    ComPtr<IWICBitmapDecoder> dec;
+    check(f->CreateDecoderFromFilename(path.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &dec),
+          "照片无法读取或格式不受支持");
+    return readFrame(f.Get(), dec.Get());
+}
+static void encodeToStream(const Image &im, IStream *stream, REFGUID kind, int quality = 95) {
     if (im.w < 1 || im.h < 1 || im.rgb.size() != size_t(im.w) * im.h * 3)
         throw std::runtime_error("待保存的图像无效");
     auto f = factory();
-    ComPtr<IWICStream> stream;
-    check(f->CreateStream(&stream), "WIC stream");
-    check(stream->InitializeFromFilename(p.c_str(), GENERIC_WRITE), "无法创建输出文件");
     ComPtr<IWICBitmapEncoder> enc;
     check(f->CreateEncoder(kind, nullptr, &enc), "WIC encoder");
-    check(enc->Initialize(stream.Get(), WICBitmapEncoderNoCache), "WIC output");
+    check(enc->Initialize(stream, WICBitmapEncoderNoCache), "WIC output");
     ComPtr<IWICBitmapFrameEncode> frame;
     ComPtr<IPropertyBag2> bag;
     check(enc->CreateNewFrame(&frame, &bag), "WIC frame");
@@ -125,8 +128,8 @@ static void encode(const Image &im, const std::filesystem::path &p, REFGUID kind
         prop.pstrName = const_cast<wchar_t *>(L"ImageQuality");
         VARIANT q{};
         q.vt = VT_R4;
-        q.fltVal = 0.95f;
-        bag->Write(1, &prop, &q);
+        q.fltVal = quality / 100.f;
+        check(bag->Write(1, &prop, &q), "无法设置 JPEG 质量");
     }
     check(frame->Initialize(bag.Get()), "WIC encoder options");
     check(frame->SetSize(im.w, im.h), "WIC size");
@@ -139,6 +142,13 @@ static void encode(const Image &im, const std::filesystem::path &p, REFGUID kind
     check(frame->WriteSource(bmp.Get(), nullptr), "写入图像失败");
     check(frame->Commit(), "无法完成图像写入");
     check(enc->Commit(), "无法完成图像编码");
+}
+static void encode(const Image &im, const std::filesystem::path &p, REFGUID kind) {
+    auto f = factory();
+    ComPtr<IWICStream> stream;
+    check(f->CreateStream(&stream), "WIC stream");
+    check(stream->InitializeFromFilename(p.c_str(), GENERIC_WRITE), "无法创建输出文件");
+    encodeToStream(im, stream.Get(), kind);
 }
 void savePng(const Image &im, const std::filesystem::path &p) {
     encode(im, p, GUID_ContainerFormatPng);
@@ -155,4 +165,5 @@ void savePhoto(const Image &im, const std::filesystem::path &p) {
     else
         savePng(im, p);
 }
+#include "share_io.inc"
 } // namespace fl

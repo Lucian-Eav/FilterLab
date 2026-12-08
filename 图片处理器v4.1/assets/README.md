@@ -8,7 +8,7 @@
 | `scan-demo.jpg` | v4.1 原创透视纸面。建议按左上、右上、右下、左下选择 `(166,75)`、`(659,35)`、`(720,633)`、`(95,678)`，坐标以 840 × 720 图像左上角为原点。 |
 | `FilterLab.ico` | v4.1 用圆弧及衰减正弦曲线绘制的多尺寸程序图标。 |
 | `plus.mat`、`course-reference.tsv` | v4.1 默认课程输入和独立的 SciPy 数值参考。变量 `x` 是高 64、宽 80 的十字图，`xn` 是在同一干净图上叠加固定种子均匀噪声的结果。 |
-| `course-original.mat`、`course-original-reference.tsv` | 作者拥有并授权分发的历史原题和 MATLAB 参考值。要复现以前的报告，请在课程六问中载入 `course-original.mat`。两个文件分别对应 v4.0 的 `assets/plus.mat` 和 `tests/course-reference.tsv`。 |
+| 自备课程数据（不随 v4.2 分发） | 可在课程六问中自行载入老师提供的 MAT；发布包只使用上面的合成十字图。 |
 | `replay_course.m` | 项目自编 MATLAB 复现脚本。程序会将脚本与 `results.mat` 放入导出的课程报告目录。 |
 | `extension-reference/` | v3.4.1 四项扩展实验的历史 MATLAB 对照数据。原始输入为项目内置合成图，可在 `sources.tsv` 及 `inputs.mat` 内核对，详见该目录的 `差异说明.md`。 |
 

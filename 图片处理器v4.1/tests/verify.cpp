@@ -4,6 +4,7 @@
 #endif
 #include "../src/workspace.hpp"
 #include "../src/mat_read.hpp"
+#include "../src/share_io.hpp"
 #include <windows.h>
 #include <objbase.h>
 #include <array>
@@ -159,6 +160,28 @@ int verifyNative(const std::filesystem::path& directory){
             auto loaded=loadImage(path);validateImage(loaded);
             demand(checks.measure("WIC roundtrip RGB MAE",mae(first,loaded),0,0)&&equal(first,loaded),"PNG round trip changed pixels.");
         });
+        checks.test(L"按实际字节上限生成 JPEG 并解码预览",[&]{
+            auto path = run / L"大小受限.jpg";
+            auto photo = testPhoto(411, 273);
+            auto capped = fitJpeg(photo, 2400);
+            demand(!capped.bytes.empty() && capped.bytes.size() <= 2400 && capped.preview.w < photo.w,
+                   "JPEG did not reduce dimensions to meet the cap");
+            writeJpeg(capped, path);
+            demand(fs::file_size(path) == capped.bytes.size() && equal(loadImage(path), capped.preview),
+                   "Saved JPEG is different from compression preview");
+            bool rejected = false;
+            try { fitJpeg(first, 32); } catch (const std::exception &) { rejected = true; }
+            demand(rejected, "Impossible size cap was silently exceeded");
+        });
+        checks.test(L"Windows 剪贴板位图编码与解码",[&]{
+            const auto handle = makePhotoDib(first);
+            struct FreeDib { HGLOBAL h; ~FreeDib(){ GlobalFree(h); } } guard{handle};
+            demand(equal(readPhotoDib(handle), first), "Clipboard changed RGB channels, row order or padding");
+            auto header = static_cast<BITMAPINFOHEADER *>(GlobalLock(handle));
+            header->biWidth = 100000;
+            GlobalUnlock(handle);
+            demand(!readPhotoDib(handle).w, "Clipboard accepted a truncated bitmap");
+        });
         checks.test(L"FL40WS04 草稿读写、撤销与重做",[&]{
             Workspace original;
             original.tool=L"ext_watermark";original.course=run/L"课程输入·十字.mat";
@@ -285,7 +308,9 @@ int verifyNative(const std::filesystem::path& directory){
             demand(!mismatches,std::to_string(mismatches)+" course metric(s) exceeded tolerance. See numerical-checks.tsv.");
         };
         checks.test(L"课程六问默认十字图：导出、MAT 重读及 SciPy 数值对照",[&]{verifyCourse(false);});
-        checks.test(L"历史原题：MAT 数据、报告及 MATLAB 数值对照",[&]{verifyCourse(true);});
+        if(fs::is_regular_file(exeFolder()/L"assets/course-original.mat") &&
+           fs::is_regular_file(exeFolder()/L"assets/course-original-reference.tsv"))
+            checks.test(L"本地原题：MAT 数据、报告及 MATLAB 数值对照",[&]{verifyCourse(true);});
         checks.log<<"\n"<<u8"通过 "<<checks.pass<<u8" 项，失败 "<<checks.fail<<u8" 项。\n";
         checks.measures.flush();outputs.flush();checks.log.flush();
         return checks.fail||!checks.log||!checks.measures||!outputs?1:0;

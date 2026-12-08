@@ -1,0 +1,5 @@
+#define IDD_LIMIT_JPEG 602
+#define IDC_JPEG_LIMIT 603
+#define IDC_JPEG_UNIT 604
+#define IDC_JPEG_VIEW 605
+#define IDC_JPEG_STATS 606
